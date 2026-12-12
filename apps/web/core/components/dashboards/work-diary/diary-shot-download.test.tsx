@@ -102,6 +102,19 @@ describe('DiaryShotDownload', () => {
 		expect(classes).not.toContain('aria-disabled:pointer-events-none');
 	});
 
+	it('does not react to hover or press while busy, as before it took the pointer', () => {
+		mockIsDownloading = true;
+		render(<DiaryShotDownload url={URL_OF_SHOT} memberName="Jane" takenAt={TAKEN_AT} />);
+
+		const classes = screen.getByRole('button', { name: LABEL }).className.split(' ');
+
+		expect(classes).toContain('aria-disabled:active:translate-y-0');
+		expect(classes).toContain('not-aria-disabled:hover:ring-foreground/25');
+		expect(classes).toContain('dark:not-aria-disabled:hover:ring-foreground/30');
+		expect(classes).not.toContain('hover:ring-foreground/25');
+		expect(classes).not.toContain('dark:hover:ring-foreground/30');
+	});
+
 	it('keeps the card surface in every state, so it reads over any screenshot', () => {
 		render(<DiaryShotDownload url={URL_OF_SHOT} memberName="Jane" takenAt={TAKEN_AT} />);
 
