@@ -6,7 +6,13 @@ jest.mock('@/core/lib/utils/dashboard-export', () => ({
 	downloadBlob: (...args: unknown[]) => mockDownloadBlob(...args)
 }));
 
-import { downloadImage, imageExtensionOf, screenshotFileStemOf } from './download-image';
+import {
+	IMAGE_READ_TIMEOUT_MS,
+	downloadImage,
+	imageExtensionOf,
+	screenshotFileStemOf,
+	type ImageDownloadOutcome
+} from './download-image';
 
 const TAKEN_AT = new Date(2026, 10, 9, 9, 10);
 const IMAGE_URL = 'https://shots.example/team/capture.png?signature=abc';
@@ -25,6 +31,29 @@ function newTab() {
 	return { opener: 'the app' } as unknown as Window;
 }
 
+function neverEndsUntilAborted<Value>(signal: AbortSignal | null | undefined) {
+	return new Promise<Value>((_resolve, reject) => {
+		signal?.addEventListener('abort', () => reject(new DOMException('The operation was aborted', 'AbortError')));
+	});
+}
+
+function hostThatNeverAnswers(_url: string, init?: RequestInit) {
+	return neverEndsUntilAborted<Response>(init?.signal);
+}
+
+function hostThatStallsTheBody(_url: string, init?: RequestInit) {
+	return Promise.resolve({ ok: true, blob: () => neverEndsUntilAborted<Blob>(init?.signal) });
+}
+
+function startDownload() {
+	const download: { outcome?: ImageDownloadOutcome } = {};
+	const pending = downloadImage({ url: IMAGE_URL, fileStem: 'screenshot' });
+	void pending.then((outcome) => {
+		download.outcome = outcome;
+	});
+	return download;
+}
+
 beforeEach(() => {
 	globalThis.fetch = mockFetch as unknown as typeof fetch;
 	window.open = mockOpen as unknown as typeof window.open;
@@ -33,6 +62,7 @@ beforeEach(() => {
 afterEach(() => {
 	globalThis.fetch = originalFetch;
 	window.open = originalOpen;
+	jest.useRealTimers();
 });
 
 describe('screenshotFileStemOf', () => {
@@ -115,8 +145,56 @@ describe('downloadImage', () => {
 		expect(mockFetch).toHaveBeenCalledWith(IMAGE_URL, {
 			credentials: 'omit',
 			referrerPolicy: 'no-referrer',
-			cache: 'no-store'
+			cache: 'no-store',
+			signal: expect.any(AbortSignal)
 		});
+	});
+
+	it('opens the image in a new tab when the host never answers, once the deadline is over', async () => {
+		jest.useFakeTimers();
+		mockFetch.mockImplementation(hostThatNeverAnswers);
+		mockOpen.mockReturnValue(newTab());
+
+		const download = startDownload();
+		await jest.advanceTimersByTimeAsync(IMAGE_READ_TIMEOUT_MS - 1);
+		expect(download.outcome).toBeUndefined();
+		await jest.advanceTimersByTimeAsync(1);
+
+		expect(download.outcome).toBe('opened');
+		expect(mockDownloadBlob).not.toHaveBeenCalled();
+	});
+
+	it('opens the image in a new tab when the host stops sending the image, once the deadline is over', async () => {
+		jest.useFakeTimers();
+		mockFetch.mockImplementation(hostThatStallsTheBody);
+		mockOpen.mockReturnValue(newTab());
+
+		const download = startDownload();
+		await jest.advanceTimersByTimeAsync(IMAGE_READ_TIMEOUT_MS);
+
+		expect(download.outcome).toBe('opened');
+		expect(mockDownloadBlob).not.toHaveBeenCalled();
+	});
+
+	it('fails when the host never answers and the browser blocks the new tab', async () => {
+		jest.useFakeTimers();
+		mockFetch.mockImplementation(hostThatNeverAnswers);
+		mockOpen.mockReturnValue(null);
+
+		const download = startDownload();
+		await jest.advanceTimersByTimeAsync(IMAGE_READ_TIMEOUT_MS);
+
+		expect(download.outcome).toBe('failed');
+	});
+
+	it('leaves no timer running once the image is read', async () => {
+		jest.useFakeTimers();
+		mockFetch.mockResolvedValue(answerOf());
+
+		const outcome = await downloadImage({ url: IMAGE_URL, fileStem: 'screenshot' });
+
+		expect(outcome).toBe('saved');
+		expect(jest.getTimerCount()).toBe(0);
 	});
 
 	it('saves an image a host serves without a type, with the extension of its address', async () => {

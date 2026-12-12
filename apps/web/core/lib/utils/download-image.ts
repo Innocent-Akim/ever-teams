@@ -9,6 +9,9 @@ export interface ImageDownloadRequest {
 	fileStem: string;
 }
 
+/** One deadline for the answer and for the whole image: a host that stalls must not keep the button busy for good. */
+export const IMAGE_READ_TIMEOUT_MS = 30_000;
+
 const SCREENSHOT_PREFIX = 'screenshot';
 const DEFAULT_EXTENSION = 'png';
 
@@ -97,9 +100,16 @@ function isImageBlob(blob: Blob) {
 }
 
 async function imageBlobOf(url: string) {
+	const deadline = new AbortController();
+	const timer = setTimeout(() => deadline.abort(), IMAGE_READ_TIMEOUT_MS);
 	try {
 		// The viewer already loaded this address as a plain image: a cached copy has no CORS headers and would fail the read.
-		const response = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
+		const response = await fetch(url, {
+			credentials: 'omit',
+			referrerPolicy: 'no-referrer',
+			cache: 'no-store',
+			signal: deadline.signal
+		});
 		if (!response.ok) {
 			return null;
 		}
@@ -110,6 +120,8 @@ async function imageBlobOf(url: string) {
 		return blob;
 	} catch {
 		return null;
+	} finally {
+		clearTimeout(timer);
 	}
 }
 
