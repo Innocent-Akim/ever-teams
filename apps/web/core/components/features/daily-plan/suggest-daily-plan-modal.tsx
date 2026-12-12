@@ -107,20 +107,17 @@ export function SuggestDailyPlanModal(props: ISuggestDailyPlanModalProps) {
 					</div>
 				</div>
 			</div>
-			<div className={APP_DIALOG_FOOTER}>
+			<div className={cn(APP_DIALOG_FOOTER, 'justify-end')}>
+				<Button type="button" variant="ghost" size="default" onClick={handleCloseModal}>
+					{t('common.CANCEL')}
+				</Button>
 				{onPlanDay && (
-					<Button
-						type="button"
-						size="default"
-						className="ml-auto"
-						onClick={planDayHere}
-						data-initial-focus=""
-					>
+					<Button type="button" size="default" onClick={planDayHere} data-initial-focus="">
 						{t('modals.dailyPlan.planMyDay')}
 					</Button>
 				)}
 				{!onPlanDay && (
-					<Button asChild size="default" className="ml-auto">
+					<Button asChild size="default">
 						<Link
 							href={`/profile/${user?.id}?name=${name || ''}`}
 							onClick={handleCloseModal}
