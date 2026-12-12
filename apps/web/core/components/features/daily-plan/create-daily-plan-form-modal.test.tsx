@@ -198,6 +198,30 @@ describe('CreateDailyPlanFormModal across midnight', () => {
 		);
 	});
 
+	it('keeps the day the form showed when it renders again after midnight', async () => {
+		setClock(new Date(2026, 9, 14, 23, 50));
+		const { rerender } = render(planForm(true));
+
+		setClock(new Date(2026, 9, 15, 0, 10));
+		rerender(planForm(true));
+		expect(selectedDay()).toBe('2026-10-14');
+		submitForm();
+
+		await waitFor(() => expect(selectedDay()).toBe('2026-10-15'));
+		expect(mockCreateDailyPlan).not.toHaveBeenCalled();
+	});
+
+	it('moves the preselected day when the plans load after the form opened', () => {
+		setClock(new Date(2026, 9, 14, 10, 0));
+		const { rerender } = render(planForm(true));
+		expect(selectedDay()).toBe('2026-10-14');
+
+		mockEmployeePlans = [{ date: '2026-10-14T00:00:00.000Z', tasks: [{ id: 'task-1' }] }];
+		rerender(planForm(true));
+
+		expect(selectedDay()).toBe('2026-10-15');
+	});
+
 	it('keeps the form open when Select & close meets a day that passed', async () => {
 		setClock(new Date(2026, 9, 14, 23, 50));
 		render(planForm(true));

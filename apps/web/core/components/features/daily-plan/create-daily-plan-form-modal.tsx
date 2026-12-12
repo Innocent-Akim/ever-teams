@@ -85,10 +85,10 @@ const isPastCustomDay = (planMode: EDailyPlanMode, day: Date) => {
 
 const dayKeyOf = (day: moment.MomentInput) => moment(day).format('YYYY-MM-DD');
 
-// Today, or the next day the task is not planned on yet: the calendar disables the days it is already planned on
-const firstOpenDay = (plannedDays: Date[] = []) => {
+// The given day, or the next day the task is not planned on yet: the calendar disables the days it is already planned on
+const firstOpenDay = (plannedDays: Date[] = [], from: moment.MomentInput = moment()) => {
 	const plannedDayKeys = new Set(plannedDays.map(dayKeyOf));
-	const day = moment();
+	const day = moment(from);
 	while (plannedDayKeys.has(dayKeyOf(day))) {
 		day.add(1, 'day');
 	}
@@ -131,12 +131,15 @@ export function CreateDailyPlanFormModal({
 	);
 
 	const [pickedDate, setPickedDate] = useState<Date | undefined>();
+	// The default day counts from the day the form opened: it must not move on its own while the form stays open
+	const [openedOn, setOpenedOn] = useState(() => moment().toDate());
 	// The form stays mounted while the modal is closed, so the picked day is checked again each time it opens
 	const [wasOpen, setWasOpen] = useState(open);
 	if (open !== wasOpen) {
 		setWasOpen(open);
 		if (open) {
 			setPickedDate(keepPickedDay);
+			setOpenedOn(moment().toDate());
 		}
 	}
 	const [selectedEmployee, setSelectedEmployee] = useState<TOrganizationTeamEmployee | undefined>(
@@ -162,7 +165,7 @@ export function CreateDailyPlanFormModal({
 		[employeeDailyPlans.items, taskId]
 	);
 
-	const date = pickedDate ?? firstOpenDay(existingTaskPlanDates);
+	const date = pickedDate ?? firstOpenDay(existingTaskPlanDates, openedOn);
 
 	const handleMemberClick = useCallback((member: TOrganizationTeamEmployee) => {
 		setSelectedEmployee(member);
