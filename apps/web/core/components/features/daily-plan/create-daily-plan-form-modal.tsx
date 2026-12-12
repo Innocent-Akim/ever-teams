@@ -2,7 +2,7 @@ import { Dispatch, FormEvent, memo, SetStateAction, useCallback, useMemo, useSta
 import { FieldValues, useForm } from 'react-hook-form';
 import { useEmployeeDailyPlans } from '@/core/hooks/daily-plans/use-employee-daily-plans';
 import { useCreateDailyPlan } from '@/core/hooks/daily-plans/use-create-daily-plan';
-import { getDailyPlanDay, getTomorrowDate, getYesterdayDate } from '@/core/lib/helpers/index';
+import { getDailyPlanDay, getYesterdayDate } from '@/core/lib/helpers/index';
 import moment from 'moment';
 import { APP_DIALOG_BODY, APP_DIALOG_FOOTER, AppDialog, AppDialogHeader } from '@/core/components/common/app-dialog';
 import { Button } from '@/core/components/common/button';
@@ -83,14 +83,24 @@ const isPastCustomDay = (planMode: EDailyPlanMode, day: Date) => {
 	return isCustomMode && isBeforeToday(day);
 };
 
-// A selected day that is no longer ahead of the current day goes back to tomorrow
-const keepUpcomingDay = (selectedDay: Date) => {
-	const today = moment();
-	const isUpcoming = moment(selectedDay).isAfter(today, 'day');
-	if (isUpcoming) {
-		return selectedDay;
+const dayKeyOf = (day: moment.MomentInput) => moment(day).format('YYYY-MM-DD');
+
+// Today, or the next day the task is not planned on yet: the calendar disables the days it is already planned on
+const firstOpenDay = (plannedDays: Date[] = []) => {
+	const plannedDayKeys = new Set(plannedDays.map(dayKeyOf));
+	const day = moment();
+	while (plannedDayKeys.has(dayKeyOf(day))) {
+		day.add(1, 'day');
 	}
-	return getTomorrowDate();
+	return day.toDate();
+};
+
+// A picked day that went past is dropped, so the calendar opens on its first open day again
+const keepPickedDay = (pickedDay: Date | undefined) => {
+	if (pickedDay && isBeforeToday(pickedDay)) {
+		return undefined;
+	}
+	return pickedDay;
 };
 
 export function CreateDailyPlanFormModal({
@@ -120,13 +130,13 @@ export function CreateDailyPlanFormModal({
 		[activeTeamManagers, user?.id]
 	);
 
-	const [date, setDate] = useState<Date>(getTomorrowDate);
-	// The form stays mounted while the modal is closed, so the selected day is checked again each time it opens
+	const [pickedDate, setPickedDate] = useState<Date | undefined>();
+	// The form stays mounted while the modal is closed, so the picked day is checked again each time it opens
 	const [wasOpen, setWasOpen] = useState(open);
 	if (open !== wasOpen) {
 		setWasOpen(open);
 		if (open) {
-			setDate(keepUpcomingDay);
+			setPickedDate(keepPickedDay);
 		}
 	}
 	const [selectedEmployee, setSelectedEmployee] = useState<TOrganizationTeamEmployee | undefined>(
@@ -151,6 +161,8 @@ export function CreateDailyPlanFormModal({
 				.map((plan: TDailyPlan) => moment(getDailyPlanDay(plan.date)).toDate()),
 		[employeeDailyPlans.items, taskId]
 	);
+
+	const date = pickedDate ?? firstOpenDay(existingTaskPlanDates);
 
 	const handleMemberClick = useCallback((member: TOrganizationTeamEmployee) => {
 		setSelectedEmployee(member);
@@ -183,7 +195,7 @@ export function CreateDailyPlanFormModal({
 	const onSubmit = useCallback(
 		(values: FieldValues) => {
 			if (isPastCustomDay(planMode, date)) {
-				setDate(getTomorrowDate());
+				setPickedDate(firstOpenDay(existingTaskPlanDates));
 				return;
 			}
 			createDailyPlan({
@@ -203,6 +215,7 @@ export function CreateDailyPlanFormModal({
 			taskId,
 			planMode,
 			date,
+			existingTaskPlanDates,
 			user?.tenantId,
 			user?.employee?.organizationId,
 			employeeId,
@@ -259,7 +272,7 @@ export function CreateDailyPlanFormModal({
 						<div className="flex justify-center">
 							<CustomCalendar
 								date={date}
-								setDate={setDate}
+								setDate={setPickedDate}
 								existingPlanDates={existingPlanDates}
 								existingTaskPlanDates={existingTaskPlanDates}
 							/>
@@ -337,7 +350,7 @@ const CustomCalendar = memo(function CustomCalendar({
 	existingTaskPlanDates
 }: {
 	date: Date;
-	setDate: Dispatch<SetStateAction<Date>>;
+	setDate: Dispatch<SetStateAction<Date | undefined>>;
 	existingPlanDates: Date[];
 	existingTaskPlanDates: Date[];
 }) {
@@ -345,12 +358,11 @@ const CustomCalendar = memo(function CustomCalendar({
 	const pastDays = { from: new Date(1970, 1, 1), to: yesterday };
 
 	const handleDaySelect = (day: Date | undefined) => {
-		const selectedDay = day ?? getTomorrowDate();
 		// A calendar left open past midnight still offers the day before
-		if (isBeforeToday(selectedDay)) {
+		if (day && isBeforeToday(day)) {
 			return;
 		}
-		setDate(selectedDay);
+		setDate(day);
 	};
 
 	return (

@@ -50,7 +50,7 @@ import { reloadAndReadTimerStatus } from '../../timer-status';
  *
  * **Plan dates are the page's own calendar steps.** `use-plan-task-for-day.ts:13,41` builds the date with
  * `moment().add(DAY_OFFSET[day], 'day').format('YYYY-MM-DD')` in the browser's zone, and the some-day dialog defaults
- * to tomorrow (`create-daily-plan-form-modal.tsx:122` `useState(getTomorrowDate)` with `keepUpcomingDay` `:87-95`); this
+ * to today (`firstOpenDay` in `create-daily-plan-form-modal.tsx`, which skips the days the task is planned on); this
  * file recomputes each expected date with `setDate` from the same day at assertion time (`localDay`), so a run at any
  * hour holds (only a midnight crossing during a test would not). The dialog's calendar is react-day-picker:
  * a day is a `role="gridcell"` button whose text is the day number, and every day before today carries `disabled`
@@ -139,8 +139,8 @@ import { reloadAndReadTimerStatus } from '../../timer-status';
  *    and only then toasts — measured `p2.log` P7 reading no toast at all right after the write, `p4.log` P10 polling it
  *    visible. The card itself is untouched (no task write, `p3.log` P7 `other writes? []`), because a plan is not a task field.
  * 8. **`Plan for selected day` sends nothing until the dialog submits, and its own submit toasts nothing.** Cancel left
- *    the write count where it was (`p3.log` P7); submitting wrote `date:"2026-11-29"` with the dialog untouched (its
- *    default is tomorrow) and `date:"2026-12-01"` after a calendar pick 3 days ahead (`p6.log` P11), and the 3 s quiet
+ *    the write count where it was (`p3.log` P7); submitting wrote the dialog's default day with the dialog untouched
+ *    (today) and `date:"2026-12-01"` after a calendar pick 3 days ahead (`p6.log` P11), and the 3 s quiet
  *    window after that write printed no toast (`p6.log` P11 `toasts after picking a day []`) — `CreateDailyPlanFormModal`
  *    calls `createDailyPlan` directly (`:183-199`), so the plan toast of finding 7 never runs here.
  * 9. **A refused plan is the caller's own toast, not the fallback's**: `use-create-daily-plan.ts:40-44` has an `onError`,
@@ -1308,13 +1308,12 @@ test('Plan for selected day opens the date dialog: Cancel writes nothing, pickin
 	});
 	expect(api.writes()).toEqual([]); // the row itself sent nothing
 
-	// the dialog's own default day is tomorrow (`useState(getTomorrowDate)` `:122` + `keepUpcomingDay` `:87-95`),
-	// measured as the `aria-selected` cell carrying that day's number (`p6.log` P11 `selected cells`)
+	// the dialog's own default day is today (`firstOpenDay`), read as the `aria-selected` cell carrying that day's number
 	const shownMonth = dialog.getByRole('combobox', { name: 'Month', exact: true });
 	const shownYear = dialog.getByRole('combobox', { name: 'Year', exact: true });
 	await expect(shownMonth).toHaveText(monthName.format(today));
 	await expect(shownYear).toHaveText(String(today.getFullYear()));
-	await expect(dialog.locator('[role="gridcell"][aria-selected="true"]')).toHaveText('2');
+	await expect(dialog.locator('[role="gridcell"][aria-selected="true"]')).toHaveText('1');
 	await dialog.getByRole('button', { name: 'Last month', exact: true }).click();
 	await expect(shownMonth).toHaveText(monthName.format(yesterday));
 	await expect(shownYear).toHaveText(String(yesterday.getFullYear()));
@@ -1380,13 +1379,13 @@ test('a custom plan left open at midnight requires confirmation of the new day',
 	await page.clock.setFixedTime(afterMidnight);
 	await confirm.click();
 	await expect(dialog).toBeVisible();
-	await expect(selectedDay).toHaveText('16');
+	await expect(selectedDay).toHaveText('15');
 	expect(api.writes()).toEqual([]);
 
 	await confirm.click();
 	await expect(dialog).toHaveCount(0);
 	const expected = {
-		date: `${year}-10-16`,
+		date: `${year}-10-15`,
 		taskId: tasks.free.id,
 		employeeId: fixture.ids.employee,
 		tenantId: fixture.ids.tenantA,
