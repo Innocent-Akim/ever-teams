@@ -201,7 +201,8 @@ export function CreateDailyPlanFormModal({
 	const onSubmit = useCallback(
 		(values: FieldValues) => {
 			if (isPastCustomDay(planMode, date)) {
-				setPickedDate(firstOpenDay(existingTaskPlanDates));
+				setPickedDate(undefined);
+				setOpenedOn(moment().toDate());
 				return;
 			}
 			createDailyPlan({
@@ -221,7 +222,6 @@ export function CreateDailyPlanFormModal({
 			taskId,
 			planMode,
 			date,
-			existingTaskPlanDates,
 			user?.tenantId,
 			user?.employee?.organizationId,
 			employeeId,

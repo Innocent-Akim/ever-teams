@@ -94,11 +94,13 @@ const planForm = (open: boolean) => (
 	/>
 );
 
-const plansThroughOctoberEnd = () =>
-	Array.from({ length: 18 }, (_, offset) => ({
-		date: `${moment('2026-10-14').add(offset, 'day').format('YYYY-MM-DD')}T00:00:00.000Z`,
+const plansFrom = (firstDay: string, dayCount: number) =>
+	Array.from({ length: dayCount }, (_, offset) => ({
+		date: `${moment(firstDay).add(offset, 'day').format('YYYY-MM-DD')}T00:00:00.000Z`,
 		tasks: [{ id: 'task-1' }]
 	}));
+
+const plansThroughOctoberEnd = () => plansFrom('2026-10-14', 18);
 
 const selectedDay = () => screen.getByTestId('selected-day').textContent;
 
@@ -298,6 +300,26 @@ describe('CreateDailyPlanFormModal across midnight', () => {
 		rerender(planForm(true));
 
 		expect(shownMonth()).toBe('2026-11');
+	});
+
+	it('moves the calendar to the month of the recovered day when the form is submitted after midnight', async () => {
+		mockEmployeePlans = plansFrom('2026-11-01', 8);
+		setClock(new Date(2026, 9, 31, 23, 50));
+		render(planForm(true));
+		expect(shownMonth()).toBe('2026-10');
+
+		setClock(new Date(2026, 10, 1, 0, 10));
+		submitForm();
+
+		await waitFor(() => expect(selectedDay()).toBe('2026-11-09'));
+		expect(shownMonth()).toBe('2026-11');
+		expect(mockCreateDailyPlan).not.toHaveBeenCalled();
+
+		submitForm();
+
+		await waitFor(() =>
+			expect(mockCreateDailyPlan).toHaveBeenCalledWith(expect.objectContaining({ date: '2026-11-09' }))
+		);
 	});
 
 	it('keeps the calendar as it is when a day is picked', () => {
