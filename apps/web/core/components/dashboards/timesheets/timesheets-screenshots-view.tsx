@@ -137,6 +137,12 @@ export function TimesheetsScreenshotsView({
 	const [isSheetOpen, setIsSheetOpen] = useState(false);
 
 	const employeeId = shownMemberIdOf(members, pickedMemberId, preferredEmployeeId, ownEmployeeId);
+	const [lastShownId, setLastShownId] = useState(employeeId);
+	if (lastShownId !== employeeId) {
+		// A refresh can swap the member shown under an open sheet, which would then save its screenshot under the new name
+		setLastShownId(employeeId);
+		setIsSheetOpen(false);
+	}
 	const member = members.find((item) => item.id === employeeId) ?? null;
 	const isOwn = employeeId === ownEmployeeId;
 	const wantedDay = wantedDayOf(pickedDay, member, period, dayZone);
