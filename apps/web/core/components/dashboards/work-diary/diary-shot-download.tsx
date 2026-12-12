@@ -9,6 +9,9 @@ import { screenshotFileStemOf } from '@/core/lib/utils/download-image';
 
 const TOUCH_SIZE = 'max-lg:size-11';
 
+/** The button sits over the screenshot link: a busy button that let the pointer through would open the image on a click. */
+const KEEPS_POINTER_WHILE_BUSY = 'aria-disabled:pointer-events-auto';
+
 /** The outline button's tints are see-through: on a screenshot every state keeps the opaque card surface. */
 const OVER_IMAGE_SURFACE =
 	'bg-card shadow-sm shadow-black/10 hover:bg-card hover:ring-foreground/25 dark:bg-card dark:hover:bg-card dark:hover:ring-foreground/30';
@@ -37,7 +40,7 @@ export function DiaryShotDownload({
 			aria-busy={isDownloading}
 			aria-disabled={isDownloading}
 			onClick={handleClick}
-			className={cn(OVER_IMAGE_SURFACE, TOUCH_SIZE, className)}
+			className={cn(OVER_IMAGE_SURFACE, TOUCH_SIZE, KEEPS_POINTER_WHILE_BUSY, className)}
 		>
 			{isDownloading && <Loader className="animate-spin" />}
 			{!isDownloading && <Download />}

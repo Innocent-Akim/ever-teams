@@ -92,6 +92,16 @@ describe('DiaryShotDownload', () => {
 		expect(button.hasAttribute('disabled')).toBe(false);
 	});
 
+	it('keeps the pointer while busy, so a click on it never falls through to the screenshot link below', () => {
+		mockIsDownloading = true;
+		render(<DiaryShotDownload url={URL_OF_SHOT} memberName="Jane" takenAt={TAKEN_AT} />);
+
+		const classes = screen.getByRole('button', { name: LABEL }).className.split(' ');
+
+		expect(classes).toContain('aria-disabled:pointer-events-auto');
+		expect(classes).not.toContain('aria-disabled:pointer-events-none');
+	});
+
 	it('keeps the card surface in every state, so it reads over any screenshot', () => {
 		render(<DiaryShotDownload url={URL_OF_SHOT} memberName="Jane" takenAt={TAKEN_AT} />);
 
