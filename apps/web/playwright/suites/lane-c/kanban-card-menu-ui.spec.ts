@@ -140,7 +140,7 @@ import { reloadAndReadTimerStatus } from '../../timer-status';
  *    visible. The card itself is untouched (no task write, `p3.log` P7 `other writes? []`), because a plan is not a task field.
  * 8. **`Plan for selected day` sends nothing until the dialog submits, and its own submit toasts nothing.** Cancel left
  *    the write count where it was (`p3.log` P7); submitting wrote the dialog's default day with the dialog untouched
- *    (today) and `date:"2026-12-01"` after a calendar pick 3 days ahead (`p6.log` P11), and the 3 s quiet
+ *    and `date:"2026-12-01"` after a calendar pick 3 days ahead (`p6.log` P11), and the 3 s quiet
  *    window after that write printed no toast (`p6.log` P11 `toasts after picking a day []`) — `CreateDailyPlanFormModal`
  *    calls `createDailyPlan` directly (`:183-199`), so the plan toast of finding 7 never runs here.
  * 9. **A refused plan is the caller's own toast, not the fallback's**: `use-create-daily-plan.ts:40-44` has an `onError`,
