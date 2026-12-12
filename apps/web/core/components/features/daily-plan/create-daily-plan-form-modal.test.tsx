@@ -56,14 +56,27 @@ jest.mock('@/core/components/common/ever-card', () => ({
 }));
 
 jest.mock('@/core/components/common/calendar', () => ({
-	Calendar: ({ selected, onSelect }: { selected: Date; onSelect: (day: Date | undefined) => void }) => (
-		<>
-			<output data-testid="selected-day">{moment(selected).format('YYYY-MM-DD')}</output>
-			<button type="button" onClick={() => onSelect(mockPickedDay)}>
-				pick day
-			</button>
-		</>
-	)
+	Calendar: ({
+		selected,
+		defaultMonth,
+		onSelect
+	}: {
+		selected: Date;
+		defaultMonth?: Date;
+		onSelect: (day: Date | undefined) => void;
+	}) => {
+		// react-day-picker 8 reads `defaultMonth` once, when it mounts
+		const [shownMonth] = React.useState(() => defaultMonth ?? moment().toDate());
+		return (
+			<>
+				<output data-testid="selected-day">{moment(selected).format('YYYY-MM-DD')}</output>
+				<output data-testid="shown-month">{moment(shownMonth).format('YYYY-MM')}</output>
+				<button type="button" onClick={() => onSelect(mockPickedDay)}>
+					pick day
+				</button>
+			</>
+		);
+	}
 }));
 
 let clock = 0;
@@ -81,7 +94,15 @@ const planForm = (open: boolean) => (
 	/>
 );
 
+const plansThroughOctoberEnd = () =>
+	Array.from({ length: 18 }, (_, offset) => ({
+		date: `${moment('2026-10-14').add(offset, 'day').format('YYYY-MM-DD')}T00:00:00.000Z`,
+		tasks: [{ id: 'task-1' }]
+	}));
+
 const selectedDay = () => screen.getByTestId('selected-day').textContent;
+
+const shownMonth = () => screen.getByTestId('shown-month').textContent;
 
 const pickDay = (day: Date) => {
 	mockPickedDay = day;
@@ -256,6 +277,37 @@ describe('CreateDailyPlanFormModal across midnight', () => {
 				expect.objectContaining({ date: '2026-10-14', taskId: 'task-1', employeeId: 'employee-1' })
 			)
 		);
+	});
+
+	it('opens the calendar on the month of the preselected day', () => {
+		mockEmployeePlans = plansThroughOctoberEnd();
+		setClock(new Date(2026, 9, 14, 10, 0));
+
+		render(planForm(true));
+
+		expect(selectedDay()).toBe('2026-11-01');
+		expect(shownMonth()).toBe('2026-11');
+	});
+
+	it('moves the calendar to the month of the preselected day when the plans load after it opened', () => {
+		setClock(new Date(2026, 9, 14, 10, 0));
+		const { rerender } = render(planForm(true));
+		expect(shownMonth()).toBe('2026-10');
+
+		mockEmployeePlans = plansThroughOctoberEnd();
+		rerender(planForm(true));
+
+		expect(shownMonth()).toBe('2026-11');
+	});
+
+	it('keeps the calendar as it is when a day is picked', () => {
+		setClock(new Date(2026, 9, 14, 10, 0));
+		render(planForm(true));
+
+		pickDay(new Date(2026, 10, 5));
+
+		expect(selectedDay()).toBe('2026-11-05');
+		expect(shownMonth()).toBe('2026-10');
 	});
 
 	it('plans the day the calendar shows when today is already planned', async () => {

@@ -165,7 +165,10 @@ export function CreateDailyPlanFormModal({
 		[employeeDailyPlans.items, taskId]
 	);
 
-	const date = pickedDate ?? firstOpenDay(existingTaskPlanDates, openedOn);
+	const fallbackDay = firstOpenDay(existingTaskPlanDates, openedOn);
+	const date = pickedDate ?? fallbackDay;
+	// The calendar reads its first month once: it starts again on the month of the preselected day when that day moves
+	const calendarKey = dayKeyOf(fallbackDay);
 
 	const handleMemberClick = useCallback((member: TOrganizationTeamEmployee) => {
 		setSelectedEmployee(member);
@@ -274,6 +277,7 @@ export function CreateDailyPlanFormModal({
 					{isCustomMode && (
 						<div className="flex justify-center">
 							<CustomCalendar
+								key={calendarKey}
 								date={date}
 								setDate={setPickedDate}
 								existingPlanDates={existingPlanDates}
@@ -373,6 +377,7 @@ const CustomCalendar = memo(function CustomCalendar({
 			mode="single"
 			captionLayout="buttons"
 			selected={date}
+			defaultMonth={date}
 			onSelect={handleDaySelect}
 			disabled={[pastDays, ...existingTaskPlanDates]}
 			modifiers={{
