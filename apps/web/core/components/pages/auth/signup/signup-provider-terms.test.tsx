@@ -1,19 +1,14 @@
 /** @jest-environment jsdom */
 /**
  * A Google, GitHub, Facebook or Twitter button creates the account from the first step of the sign-up: the sentence
- * about the Terms stands under these buttons. The page, its buttons and the sign-in steps are the real ones, with the
- * providers the server publishes.
+ * about the Terms stands under these buttons. The page and its buttons are the real ones, with the providers the server
+ * publishes.
  */
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import english from '@/locales/en.json';
 import { RuntimeEnvProvider } from '@/core/components/providers/runtime-env-provider';
-import type { AuthMethod } from '@/core/components/auth/kit/auth-method-switch';
-import type { TAuthenticationPasscode } from '@/core/hooks/auth/use-authentication-passcode';
-import type { TAuthenticationPassword } from '@/core/hooks/auth/use-authentication-password';
-import { CodeStep } from '../sign-in/code-step';
-import { CredentialsStep } from '../sign-in/credentials-step';
 import AuthSignup from './page-component';
 
 const ALL_PROVIDERS = 'ever-id,facebook,google,github,twitter';
@@ -54,22 +49,15 @@ jest.mock('@/core/components/common/toast-orb', () => ({
 jest.mock('@/core/components/duplicated-components/recaptcha', () => ({ SiteReCAPTCHA: () => null }));
 jest.mock('@hcaptcha/react-hcaptcha', () => () => null);
 jest.mock('react-turnstile', () => () => null);
-jest.mock('@/core/components/auth/demo-accounts-section', () => ({ DemoAccountsSection: () => null }));
-jest.mock('@/core/components/auth/kit/auth-code-field', () => ({ AuthCodeField: () => null }));
-jest.mock('../sign-in/session-ended-notice', () => ({ SessionEndedNotice: () => null }));
 
-function renderWith(providers: string, page: ReactNode) {
+function renderSignup(providers: string) {
 	return render(
 		<RuntimeEnvProvider env={{ EVER_TEAMS_AUTH_PROVIDERS: providers }}>
 			<NextIntlClientProvider locale="en" messages={english} timeZone="UTC">
-				{page}
+				<AuthSignup />
 			</NextIntlClientProvider>
 		</RuntimeEnvProvider>
 	);
-}
-
-function renderSignup(providers: string) {
-	return renderWith(providers, <AuthSignup />);
 }
 
 async function continueToLastStep() {
@@ -169,39 +157,5 @@ describe('the Terms under the provider buttons of the sign-up', () => {
 		await continueToLastStep();
 
 		expect(stage()).toBe(expected);
-	});
-});
-
-describe('the provider buttons of the sign-in', () => {
-	const noAction = jest.fn();
-	const code = {
-		authScreen: { screen: 'email', setScreen: noAction },
-		errors: {},
-		handleChange: noAction,
-		formValues: { email: 'marie@example.com', code: '' },
-		inputCodeRef: { current: null },
-		leaveEverIdStep: noAction
-	} as unknown as TAuthenticationPasscode;
-	const password = {
-		errors: {},
-		handleChange: noAction,
-		formValues: { email: 'marie@example.com', password: '' }
-	} as unknown as TAuthenticationPassword;
-
-	it.each<AuthMethod>(['code', 'password'])('stay without the sentence on the %s form', (method) => {
-		renderWith(
-			ALL_PROVIDERS,
-			<CredentialsStep method={method} onMethodChange={noAction} code={code} password={password} />
-		);
-
-		expect(screen.getByRole('button', { name: 'Google' }).hasAttribute('aria-describedby')).toBe(false);
-		expect(screen.queryByText(/By creating an account/)).toBeNull();
-	});
-
-	it('stay without the sentence on the step of the e-mailed code', () => {
-		renderWith(ALL_PROVIDERS, <CodeStep form={code} />);
-
-		expect(screen.getByRole('button', { name: 'Google' }).hasAttribute('aria-describedby')).toBe(false);
-		expect(screen.queryByText(/By creating an account/)).toBeNull();
 	});
 });

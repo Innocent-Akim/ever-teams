@@ -6,12 +6,12 @@ import type { TAuthenticationPasscode } from '@/core/hooks/auth/use-authenticati
 import { AUTH_CODE_LENGTH } from '@/core/constants/config/constants';
 import { Button } from '@/core/components/common/button';
 import { ArrowLeft, ShieldCheck } from '@/core/components/icons';
-import SocialLogins from '@/core/components/auth/social-logins-buttons';
 import { AuthHeading, AuthMark } from '@/core/components/auth/kit/auth-heading';
 import { AuthCodeField, type AuthCodeStatus } from '@/core/components/auth/kit/auth-code-field';
 import { ResendCode } from '@/core/components/auth/kit/resend-code';
 import { AUTH_QUIET_LINK } from '@/core/components/auth/kit/auth-recipes';
 import { cn } from '@/core/lib/helpers';
+import { SocialLoginsWithTerms } from '../social-logins-with-terms';
 
 function renderAddress(chunks: ReactNode) {
 	return <span className="font-medium break-all text-foreground">{chunks}</span>;
@@ -134,7 +134,7 @@ export function CodeStep({ form }: Readonly<{ form: TAuthenticationPasscode }>) 
 					{t('auth.code.SUBMIT')}
 				</Button>
 			</form>
-			<SocialLogins />
+			<SocialLoginsWithTerms />
 		</div>
 	);
 }

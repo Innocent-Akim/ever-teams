@@ -8,10 +8,11 @@ import { useAuthenticationPasscode } from '@/core/hooks/auth/use-authentication-
 import { useAuthenticationPassword } from '@/core/hooks/auth/use-authentication-password';
 import { getActiveUserIdCookie } from '@/core/lib/helpers/index';
 import { APP_NAME, IS_DEMO_MODE } from '@/core/constants/config/constants';
-import { AuthLayout } from '@/core/components/layouts/default-layout/auth-layout';
+import { AuthLayout, type TAuthStage } from '@/core/components/layouts/default-layout/auth-layout';
 import { AuthSteps } from '@/core/components/auth/kit/auth-step';
 import type { AuthMethod } from '@/core/components/auth/kit/auth-method-switch';
 import { AccountScene, InboxScene, PickedWorkspaceScene } from '@/core/components/auth/scenes/auth-scenes';
+import { useTermsUnderProviders, type TTermsUnderProviders } from '../social-logins-with-terms';
 import { CredentialsStep } from './credentials-step';
 import { CodeStep } from './code-step';
 import { CodeWorkspaceStep, PasswordWorkspaceStep, type WorkspaceSelection } from './workspace-steps';
@@ -24,6 +25,13 @@ const STEP_ORDER: Record<SignInStep, number> = {
 	code: 1,
 	workspace: 2,
 	'second-factor': 3
+};
+
+/** Room for the fullest form, a refused password above the buttons and their sentence: no form or error moves the frame. */
+const STAGE_BY_TERMS: Record<TTermsUnderProviders, TAuthStage> = {
+	none: 'usual',
+	'under-one-row': 'taller',
+	'under-several-rows': 'tallest'
 };
 
 function isAuthMethod(value: string | null | undefined): value is AuthMethod {
@@ -78,6 +86,7 @@ export function SignInPage({ defaultMethod }: Readonly<{ defaultMethod: AuthMeth
 	const code = useAuthenticationPasscode();
 	const password = useAuthenticationPassword();
 	const { data: session, update } = useSession();
+	const termsUnderProviders = useTermsUnderProviders();
 	const [method, setMethod] = useState<AuthMethod>(() => initialMethodOf(searchParams?.get('method'), defaultMethod));
 	const [selectedWorkspace, setSelectedWorkspace] = useState<number>(0);
 	const [selectedTeam, setSelectedTeam] = useState('');
@@ -207,6 +216,7 @@ export function SignInPage({ defaultMethod }: Readonly<{ defaultMethod: AuthMeth
 			aside={scene}
 			wide={IS_DEMO_MODE && isCredentialsStep}
 			contentAlign="top"
+			stage={STAGE_BY_TERMS[termsUnderProviders]}
 		>
 			<AuthSteps step={step} order={STEP_ORDER[step]}>
 				{isCredentialsStep && (
