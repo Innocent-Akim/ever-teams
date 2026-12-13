@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import fr from '../../locales/fr.json';
-import { currentLocale, setAppLocale, subscribeToLocale, translate } from './translate';
+import { currentLocale, setAppLocale, subscribeToLocale, translate, translateRich } from './translate';
 
 jest.unmock('./translate');
 
@@ -10,6 +11,16 @@ describe('translate', () => {
 
 	it('fills the placeholders of a message', () => {
 		expect(translate('timer.startMove.startedAt', { time: '09:30' })).toBe('Started at 09:30');
+	});
+
+	it('hands the words of a tag to the caller, in the language set', () => {
+		const terms = jest.fn((words: ReactNode) => words);
+		setAppLocale('fr');
+
+		translateRich('loginScreen.termsOnlyNotice', { terms });
+
+		expect(terms).toHaveBeenCalledTimes(1);
+		expect(String(terms.mock.calls[0][0])).toBe("Conditions d'utilisation");
 	});
 
 	it('follows the language set, whatever the region of its tag', () => {

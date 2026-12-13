@@ -1,5 +1,6 @@
 // Hermes has no Intl.PluralRules: without it a message with a count cannot be formatted
 import 'intl-pluralrules';
+import type { ReactNode } from 'react';
 import { createTranslator, IntlErrorCode } from 'use-intl/core';
 import type { IntlError } from 'use-intl/core';
 import type { TxKeyPath } from './i18n';
@@ -8,6 +9,9 @@ import type { AppLocale } from './messages';
 
 /** The values of a message's placeholders: `translate('timer.startMove.saved', { time })`. */
 export type TranslateValues = Record<string, string | number | Date>;
+
+/** What draws the words inside each tag of a message: `<terms>Terms of service</terms>` goes to `terms`. */
+export type TranslateTags = Record<string, (words: ReactNode) => ReactNode>;
 
 interface MissingMessage {
 	key: string;
@@ -99,4 +103,18 @@ export function translate(key: TxKeyPath, values?: TranslateValues): string {
 		return translator(messageKey, values);
 	}
 	return english(messageKey, values);
+}
+
+/**
+ * The message of a key in the current language, with the words of its tags drawn by the caller: a link in a sentence.
+ *
+ * @example translateRich('loginScreen.termsOnlyNotice', { terms: (words) => <Text onPress={openTerms}>{words}</Text> })
+ */
+export function translateRich(key: TxKeyPath, tags: TranslateTags): ReactNode {
+	const messageKey = key as TranslatorKey;
+	const translator = translatorFor(locale);
+	if (translator.has(messageKey)) {
+		return translator.rich(messageKey, tags);
+	}
+	return english.rich(messageKey, tags);
 }
