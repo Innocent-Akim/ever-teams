@@ -27,12 +27,13 @@ const STEP_ORDER: Record<SignInStep, number> = {
 	'second-factor': 3
 };
 
-/** Room for the fullest form, a refused password above the buttons and their sentence: no form or error moves the frame. */
-const STAGE_BY_TERMS: Record<TTermsUnderProviders, TAuthStage> = {
-	none: 'usual',
-	'under-one-row': 'taller',
-	'under-several-rows': 'tallest'
-};
+/** The sentence takes two or three lines: with it the frame grows by as much, and fits its form as it did before. */
+function stageOf(termsUnderProviders: TTermsUnderProviders): TAuthStage {
+	if (termsUnderProviders === 'none') {
+		return 'usual';
+	}
+	return 'tall';
+}
 
 function isAuthMethod(value: string | null | undefined): value is AuthMethod {
 	return value === 'code' || value === 'password';
@@ -216,7 +217,7 @@ export function SignInPage({ defaultMethod }: Readonly<{ defaultMethod: AuthMeth
 			aside={scene}
 			wide={IS_DEMO_MODE && isCredentialsStep}
 			contentAlign="top"
-			stage={STAGE_BY_TERMS[termsUnderProviders]}
+			stage={stageOf(termsUnderProviders)}
 		>
 			<AuthSteps step={step} order={STEP_ORDER[step]}>
 				{isCredentialsStep && (

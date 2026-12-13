@@ -177,13 +177,13 @@ describe('the Terms under the provider buttons of the sign-in', () => {
 
 describe('the frame of the sign-in page', () => {
 	it.each([
-		['google', 'taller'],
-		['google,github', 'taller'],
-		['google,github,twitter', 'tallest'],
-		['ever-id,google', 'tallest'],
-		[ALL_PROVIDERS, 'tallest'],
+		['google', 'tall'],
+		['google,github', 'tall'],
+		['google,github,twitter', 'tall'],
+		['ever-id,google', 'tall'],
+		[ALL_PROVIDERS, 'tall'],
 		['ever-id', 'usual']
-	])('keeps one height with %s, from one form to the next and on an error', async (providers, expected) => {
+	])('has the same room with %s, from one form to the next and on an error', async (providers, expected) => {
 		renderSignIn(providers);
 		expect(stage()).toBe(expected);
 
