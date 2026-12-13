@@ -37,8 +37,8 @@ jest.mock('@/core/services/client/api/auth/ever-id.service', () => ({
 	everIdService: { signupPrefill: () => mockSignupPrefill() }
 }));
 jest.mock('@/core/components/layouts/default-layout/auth-layout', () => ({
-	AuthLayout: ({ children, tall }: { children: ReactNode; tall?: boolean }) => (
-		<main data-tall={String(Boolean(tall))}>{children}</main>
+	AuthLayout: ({ children, stage }: { children: ReactNode; stage?: string }) => (
+		<main data-stage={stage}>{children}</main>
 	)
 }));
 jest.mock('@/core/components/auth/scenes/auth-scenes', () => ({
@@ -84,7 +84,7 @@ async function reachLastStep() {
 }
 
 function hasTallStage() {
-	return screen.getByRole('main').dataset.tall === 'true';
+	return screen.getByRole('main').dataset.stage === 'tall';
 }
 
 function createButton() {

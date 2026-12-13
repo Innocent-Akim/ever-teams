@@ -4,7 +4,7 @@ import { CAPTCHA_TYPE, DEFAULT_APP_PATH, RECAPTCHA_SITE_KEY } from '@/core/const
 import { IStepProps, TStartMode, useAuthenticationTeam } from '@/core/hooks/auth/use-authentication-team';
 import { Button } from '@/core/components/common/button';
 import { SiteReCAPTCHA } from '@/core/components/duplicated-components/recaptcha';
-import { AuthLayout } from '@/core/components/layouts/default-layout/auth-layout';
+import { AuthLayout, type TAuthStage } from '@/core/components/layouts/default-layout/auth-layout';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -65,6 +65,14 @@ function termsNoticeIdOf(isShown: boolean) {
 		return TERMS_NOTICE_ID;
 	}
 	return undefined;
+}
+
+/** Room for the sentence about the Terms, so it never moves the frame. */
+function stageOf(showsTermsNotice: boolean): TAuthStage {
+	if (showsTermsNotice) {
+		return 'tall';
+	}
+	return 'usual';
 }
 
 function teamNameOf(startMode: TStartMode, teamName: string, name: string) {
@@ -175,7 +183,7 @@ function AuthSignup() {
 			headerLinkHref={DEFAULT_APP_PATH}
 			aside={scene}
 			contentAlign="top"
-			tall={showsTermsNotice}
+			stage={stageOf(showsTermsNotice)}
 		>
 			{showsSentState && (
 				<AuthState

@@ -26,6 +26,9 @@ import { cn } from '@/core/lib/helpers';
 import { ACCOUNT_DELETION_PATH } from '@/core/lib/auth/account-deletion';
 import { legalLinksOf, linkAllowed } from '@/core/lib/auth/auth-page-links';
 
+/** The height of the stage beside a scene: the usual one, or one with room for the fullest state of its form. */
+export type TAuthStage = 'usual' | 'tall' | 'tallest';
+
 type Props = {
 	title?: string;
 	description?: string | ReactNode;
@@ -39,8 +42,8 @@ type Props = {
 	wide?: boolean;
 	/** Forms that grow in place (a field opening) start at the top, so what is above the new field never moves. */
 	contentAlign?: 'center' | 'top';
-	/** A taller stage beside a scene, for a form whose fullest state would outgrow the usual one and move the frame. */
-	tall?: boolean;
+	/** For a form whose fullest state would outgrow the usual stage and move the frame. */
+	stage?: TAuthStage;
 	/** Footer link to the public account deletion request (/delete-account), for people who cannot sign in. */
 	showDeleteAccountLink?: boolean;
 	/**
@@ -107,15 +110,18 @@ function stageGridOf(hasAside: boolean) {
 	return undefined;
 }
 
+const STAGE_HEIGHT: Record<TAuthStage, string> = {
+	usual: 'lg:min-h-[36rem]',
+	tall: 'lg:min-h-[40rem]',
+	tallest: 'lg:min-h-[46.5rem]'
+};
+
 /** With a scene the stage keeps one height, so a step change never moves the frame; alone it fits its content. */
-function columnHeightOf(hasAside: boolean, tall: boolean) {
+function columnHeightOf(hasAside: boolean, stage: TAuthStage) {
 	if (!hasAside) {
 		return undefined;
 	}
-	if (tall) {
-		return 'lg:min-h-[40rem]';
-	}
-	return 'lg:min-h-[36rem]';
+	return STAGE_HEIGHT[stage];
 }
 
 function columnAlignOf(contentAlign: 'center' | 'top') {
@@ -143,7 +149,7 @@ export function AuthLayout({
 	aside,
 	wide = false,
 	contentAlign = 'center',
-	tall = false,
+	stage = 'usual',
 	showDeleteAccountLink = false,
 	hideLanguageSwitcher = false,
 	operatorLinksOnly = false
@@ -170,7 +176,7 @@ export function AuthLayout({
 	const trayWidth = trayWidthOf(hasAside, wide);
 	const stageGrid = stageGridOf(hasAside);
 	const columnWidth = columnWidthOf(wide);
-	const columnHeight = columnHeightOf(hasAside, tall);
+	const columnHeight = columnHeightOf(hasAside, stage);
 	const columnAlign = columnAlignOf(contentAlign);
 	const pictureAlt = t('TITLE', { appName: APP_NAME });
 	const year = new Date().getFullYear();
