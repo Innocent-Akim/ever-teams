@@ -177,12 +177,18 @@ test('without getToken the pickers read the clients, projects, teams and tasks, 
 });
 
 test('a person whose role may not read the clients gets an empty client picker: no read, and no notice', async () => {
-	await renderTimerForm({ hostSignIn: false, permissions: [{ permission: 'TIME_TRACKER' }] });
+	const withoutIt = [{ permission: 'TIME_TRACKER' }];
+	const switchedOff = [{ permission: 'TIME_TRACKER' }, { permission: 'ORG_CONTACT_VIEW', enabled: false }];
+	for (const permissions of [withoutIt, switchedOff]) {
+		await renderTimerForm({ hostSignIn: false, permissions });
+		const reason = JSON.stringify(permissions);
 
-	assert.deepEqual([...globalThis.__reads].sort(), ['projects', 'tasks', 'teams']);
-	assert.equal(labelsOf(globalThis.__selects.client), undefined);
-	assert.equal(globalThis.__selects.client.loading, false);
-	assert.deepEqual(globalThis.__toasts, []);
+		assert.deepEqual([...globalThis.__reads].sort(), ['projects', 'tasks', 'teams'], reason);
+		assert.equal(labelsOf(globalThis.__selects.client), undefined, reason);
+		assert.equal(globalThis.__selects.client.loading, false, reason);
+		assert.deepEqual(globalThis.__toasts, [], reason);
+		await unmountTimerForm();
+	}
 });
 
 test('the clients are read once the permissions say the role may, and renewing the permissions reads them no more', async () => {
