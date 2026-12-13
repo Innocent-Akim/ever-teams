@@ -6,6 +6,7 @@ import { translate } from '../../../i18n';
 import { useStores } from '../../../models';
 import { SignInStep } from './sign-in-step';
 import { SignInField } from './sign-in-field';
+import { SignupTermsNotice } from './signup-terms-notice';
 
 interface Props {
 	isLoading: boolean;
@@ -38,6 +39,7 @@ const FillUserInfoForm: FC<Props> = observer(({ isLoading, errors, setScreenStat
 				disabled: false,
 				isLoading
 			}}
+			footer={<SignupTermsNotice />}
 		>
 			<SignInField
 				label={translate('settingScreen.personalSection.fullName')}
