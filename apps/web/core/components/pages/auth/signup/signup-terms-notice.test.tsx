@@ -11,6 +11,12 @@ import AuthSignup from './page-component';
 
 const TERMS_LINK = 'https://example.com/terms';
 const PRIVACY_POLICY_LINK = 'https://example.com/privacy';
+const EVER_ID_DOCUMENT = {
+	documentId: 'terms-of-service',
+	version: '1',
+	title: 'Terms of service',
+	url: TERMS_LINK
+};
 
 const mockLinks = { terms: '', privacy: '' };
 const mockRegisterUserTeam = jest.fn();
@@ -73,6 +79,21 @@ async function submitForm(buttonName: string) {
 	await act(async () => {
 		fireEvent.click(screen.getByRole('button', { name: buttonName }));
 	});
+}
+
+async function reachLastStepWithEverId(terms: (typeof EVER_ID_DOCUMENT)[]) {
+	mockQuery = 'ever_id=signup';
+	mockSignupPrefill.mockResolvedValue({
+		status: 200,
+		data: { name: 'Marie Example', email: 'marie@example.com', terms, flow: 'flow-1' }
+	});
+	renderSignup();
+	await waitFor(() => expect(screen.getByDisplayValue('marie@example.com')).toBeTruthy());
+
+	for (const box of screen.getAllByRole('checkbox')) {
+		fireEvent.click(box);
+	}
+	await submitForm('Continue');
 }
 
 async function reachLastStep() {
@@ -156,19 +177,17 @@ describe('the Terms at the last step of the sign-up', () => {
 		expect(screen.queryByRole('link', { name: 'Privacy policy' })).toBeNull();
 	});
 
-	it('leaves an Ever ID sign-up to its own box', async () => {
-		mockQuery = 'ever_id=signup';
-		mockSignupPrefill.mockResolvedValue({
-			status: 200,
-			data: { name: 'Marie Example', email: 'marie@example.com', terms: [], flow: 'flow-1' }
-		});
-		renderSignup();
-		await waitFor(() => expect(screen.getByDisplayValue('marie@example.com')).toBeTruthy());
-
-		fireEvent.click(screen.getByRole('checkbox'));
-		await submitForm('Continue');
+	it('leaves the documents an Ever ID brings to its own box', async () => {
+		await reachLastStepWithEverId([EVER_ID_DOCUMENT]);
 
 		expect(createButton()).toBeTruthy();
 		expect(screen.queryByText(/By creating an account/)).toBeNull();
+	});
+
+	it('is said to a person whose Ever ID brings no document to accept', async () => {
+		await reachLastStepWithEverId([]);
+
+		expect(screen.getByText(/By creating an account/)).toBeTruthy();
+		expect(createButton().getAttribute('aria-describedby')).toBe('signup-terms-notice');
 	});
 });

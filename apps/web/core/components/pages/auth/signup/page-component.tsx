@@ -71,8 +71,8 @@ function termsNoticeIdOf(isShown: boolean) {
 }
 
 /** Room for the sentence about the Terms, so it never moves the frame: it can stand under several rows of buttons. */
-function stageOf(showsTermsNotice: boolean, socialProviderCount: number, hasEverIdButton: boolean): TAuthStage {
-	if (!showsTermsNotice) {
+function stageOf(hasTerms: boolean, socialProviderCount: number, hasEverIdButton: boolean): TAuthStage {
+	if (!hasTerms) {
 		return 'usual';
 	}
 	const hasSocialProvider = socialProviderCount > 0;
@@ -115,9 +115,12 @@ function AuthSignup() {
 	const errorList = errors as unknown as Record<string, string>;
 	const sendsBackToFirstStep = !isFirstStep && hasFirstStepError(errorList);
 	const isSent = Boolean(verifyEmailSentTo);
-	// An Ever ID sign-up asks about the documents in its own confirmation
+	const hasTerms = Boolean(legalLinksOf().termsLink);
+	// An Ever ID that brings documents asks about them in its own confirmation
 	const isOrdinarySignup = !everId;
-	const showsTermsNotice = isOrdinarySignup && Boolean(legalLinksOf().termsLink);
+	const bringsNoDocument = everId?.prefill?.terms.length === 0;
+	const needsTermsNotice = isOrdinarySignup || bringsNoDocument;
+	const showsTermsNotice = hasTerms && needsTermsNotice;
 	// A social provider creates the account from the first step, without passing by the second one
 	const { everId: everIdButton, socialProviders } = useShownAuthProviders();
 	const createsAccountFromFirstStep = isFirstStep && socialProviders.length > 0;
@@ -195,7 +198,7 @@ function AuthSignup() {
 			headerLinkHref={DEFAULT_APP_PATH}
 			aside={scene}
 			contentAlign="top"
-			stage={stageOf(showsTermsNotice, socialProviders.length, Boolean(everIdButton))}
+			stage={stageOf(hasTerms, socialProviders.length, Boolean(everIdButton))}
 		>
 			{showsSentState && (
 				<AuthState
