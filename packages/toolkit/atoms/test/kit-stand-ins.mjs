@@ -83,7 +83,8 @@ const ANSWERS = {
 	'/auth/signin.email.password': { workspaces: [{ token: 'workspace-token-1', user: { tenant: { name: 'Kestrel Studio' } } }] },
 	'/auth/signin.workspace': { token: 'token-1', refresh_token: 'refresh-1', user: USER },
 	'/user/me': USER,
-	'/role-permissions/me': [],
+	// A member's role, which may read the organization's clients: the timer's client picker reads them only then.
+	'/role-permissions/me': [{ permission: 'ORG_CONTACT_VIEW', enabled: true }],
 	'/user-organization': { items: [{ organizationId: 'org-1', isDefault: true }], total: 1 },
 	'/timesheet/timer/status': { duration: 0, running: false, lastLog: null }
 };
