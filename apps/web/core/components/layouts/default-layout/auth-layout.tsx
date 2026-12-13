@@ -20,12 +20,11 @@ import {
 	MAIN_PICTURE_DARK_SET_BY_OPERATOR,
 	MAIN_PICTURE_SET_BY_OPERATOR,
 	IS_DEMO_MODE,
-	TERMS_LINK,
-	PRIVACY_POLICY_LINK,
 	BRANDING_LINKS_SET_BY_OPERATOR
 } from '@/core/constants/config/constants';
 import { cn } from '@/core/lib/helpers';
 import { ACCOUNT_DELETION_PATH } from '@/core/lib/auth/account-deletion';
+import { legalLinksOf, linkAllowed } from '@/core/lib/auth/auth-page-links';
 
 type Props = {
 	title?: string;
@@ -128,17 +127,6 @@ function columnWidthOf(wide: boolean) {
 	return 'max-w-[22rem]';
 }
 
-/** A footer link, or the bare text when the deployment turned it off or the page may only link to the operator's. */
-function linkAllowed(link: string, setByOperator: boolean, operatorLinksOnly: boolean) {
-	if (!operatorLinksOnly) {
-		return link;
-	}
-	if (setByOperator) {
-		return link;
-	}
-	return '';
-}
-
 export function AuthLayout({
 	children,
 	title,
@@ -160,12 +148,7 @@ export function AuthLayout({
 	useAuthPageTravel({ frameRef, formRef });
 	const appLink = linkAllowed(APP_LINK, BRANDING_LINKS_SET_BY_OPERATOR.app, operatorLinksOnly);
 	const companyLink = linkAllowed(COMPANY_LINK, BRANDING_LINKS_SET_BY_OPERATOR.company, operatorLinksOnly);
-	const termsLink = linkAllowed(TERMS_LINK, BRANDING_LINKS_SET_BY_OPERATOR.terms, operatorLinksOnly);
-	const privacyPolicyLink = linkAllowed(
-		PRIVACY_POLICY_LINK,
-		BRANDING_LINKS_SET_BY_OPERATOR.privacy,
-		operatorLinksOnly
-	);
+	const { termsLink, privacyPolicyLink } = legalLinksOf(operatorLinksOnly);
 
 	const hasOperatorPicture = MAIN_PICTURE_SET_BY_OPERATOR || MAIN_PICTURE_DARK_SET_BY_OPERATOR;
 	const showsOperatorPicture = hasOperatorPicture && !IS_DEMO_MODE;
