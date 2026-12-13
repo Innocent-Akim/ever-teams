@@ -27,7 +27,11 @@ const standIns = {
 			}
 			return answer();
 		};
-		export const getOrganizationClients = recorded('clients', () => [{ id: 'client-1', name: 'Fabrikam Outdoor' }]);
+		// The clients, or what the test answers instead (globalThis.__clientsAnswer)
+		export const getOrganizationClients = recorded(
+			'clients',
+			() => globalThis.__clientsAnswer ?? [{ id: 'client-1', name: 'Fabrikam Outdoor' }]
+		);
 		export const getOrganisationProjects = recorded('projects', () => [{ id: 'project-9', name: 'Internal tools' }]);
 		export const getOrganisationTeams = recorded('teams', () => ({ items: [{ id: 'team-1', name: 'Trails' }] }));
 		export const getMyTasks = recorded('tasks', () => [{ id: 'task-1', title: 'Map the north loop' }]);
@@ -94,12 +98,27 @@ after(() => {
 	removeBundle?.();
 });
 
+// The permissions of a member's role, which may read the organization's clients (ORG_CONTACT_VIEW).
+const MEMBER_PERMISSIONS = [{ permission: 'TIME_TRACKER' }, { permission: 'ORG_CONTACT_VIEW' }];
+
 // The timer form of a signed-in person, in a provider with or without the host's getToken, on an API that answers
-// `embedProjects` to the embed projects read (or `embedProjects(token)` when it is a function). Returns the timer's state
-// as the form leaves it, and `rerender(teamsContext)` to render it again for another token or session.
-async function renderTimerForm({ hostSignIn, embedProjects = [], projectId = null, taskId = null, clientId = null }) {
+// `embedProjects` to the embed projects read (or `embedProjects(token)` when it is a function) and `clientsAnswer`, when
+// given, to the clients read. `permissions` are those of the person's role (null while `permissionLoading` reads them).
+// Returns the timer's state as the form leaves it, and `rerender(teamsContext)` to render it again for another token or
+// session; a session without permissions has none read.
+async function renderTimerForm({
+	hostSignIn,
+	embedProjects = [],
+	projectId = null,
+	taskId = null,
+	clientId = null,
+	permissions = MEMBER_PERMISSIONS,
+	permissionLoading = false,
+	clientsAnswer
+}) {
 	globalThis.__hostToken = hostSignIn;
 	globalThis.__embedProjectsAnswer = embedProjects;
+	globalThis.__clientsAnswer = clientsAnswer;
 	globalThis.__embedProjectsTokens = [];
 	globalThis.__reads = [];
 	globalThis.__selects = {};
@@ -120,14 +139,16 @@ async function renderTimerForm({ hostSignIn, embedProjects = [], projectId = nul
 	root = createRoot(document.createElement('div'));
 	const options = { scoped: true, hostSignIn };
 	timer.rerender = async (teamsContext) => {
-		globalThis.__teamsContext = teamsContext;
+		globalThis.__teamsContext = { userPermissions: null, loadings: { permissionLoading: false }, ...teamsContext };
 		const form = React.createElement(Form);
 		await act(async () => root.render(React.createElement(kit.KitOptionsProvider, { value: options }, form)));
 	};
 	await timer.rerender({
 		authenticatedUser: { id: 'user-1', tenantId: 'tenant-1', employee: { id: 'employee-1' } },
 		token: 'token',
-		selectedOrganization: 'org-1'
+		selectedOrganization: 'org-1',
+		userPermissions: permissions,
+		loadings: { permissionLoading }
 	});
 	return timer;
 }
@@ -153,6 +174,52 @@ test('without getToken the pickers read the clients, projects, teams and tasks, 
 	assert.deepEqual(labelsOf(globalThis.__selects.project), ['Internal tools']);
 	assert.deepEqual(labelsOf(globalThis.__selects.task), ['Map the north loop']);
 	assert.equal(globalThis.__selects.project.emptyMessage, undefined);
+});
+
+test('a person whose role may not read the clients gets an empty client picker: no read, and no notice', async () => {
+	await renderTimerForm({ hostSignIn: false, permissions: [{ permission: 'TIME_TRACKER' }] });
+
+	assert.deepEqual([...globalThis.__reads].sort(), ['projects', 'tasks', 'teams']);
+	assert.equal(labelsOf(globalThis.__selects.client), undefined);
+	assert.equal(globalThis.__selects.client.loading, false);
+	assert.deepEqual(globalThis.__toasts, []);
+});
+
+test('the clients are read once the permissions say the role may, and renewing the permissions reads them no more', async () => {
+	const timer = await renderTimerForm({ hostSignIn: false, permissions: null, permissionLoading: true });
+	assert.ok(!globalThis.__reads.includes('clients'), 'no read before the permissions are known');
+	assert.equal(globalThis.__selects.client.loading, true, 'the list loads while the permissions are read');
+
+	const session = globalThis.__teamsContext;
+	await timer.rerender({ ...session, userPermissions: MEMBER_PERMISSIONS, loadings: { permissionLoading: false } });
+	assert.deepEqual(labelsOf(globalThis.__selects.client), ['Fabrikam Outdoor']);
+
+	// The permissions read again (as a new token has them read): the rows read before decide meanwhile
+	const allowed = globalThis.__teamsContext;
+	await timer.rerender({ ...allowed, loadings: { permissionLoading: true } });
+	await timer.rerender({ ...allowed, loadings: { permissionLoading: false } });
+	assert.equal(globalThis.__reads.filter((name) => name === 'clients').length, 1);
+	assert.deepEqual(globalThis.__toasts, []);
+});
+
+test('a clients read the API refuses (403) leaves the client picker empty with no notice; other failures show theirs', async () => {
+	const refused = { statusCode: 403, message: 'Forbidden resource', error: 'Forbidden' };
+	await renderTimerForm({ hostSignIn: false, clientsAnswer: refused });
+
+	assert.ok(globalThis.__reads.includes('clients'));
+	assert.equal(labelsOf(globalThis.__selects.client), undefined);
+	assert.equal(globalThis.__selects.client.loading, false);
+	assert.deepEqual(globalThis.__toasts, []);
+	await unmountTimerForm();
+
+	const failed = { statusCode: 500, message: 'Internal server error', error: 'Internal Server Error' };
+	await renderTimerForm({ hostSignIn: false, clientsAnswer: failed });
+
+	assert.deepEqual(
+		globalThis.__toasts.map(({ description }) => description),
+		['Internal server error']
+	);
+	assert.equal(globalThis.__selects.client.loading, false);
 });
 
 test("with the host's getToken the project picker lists the embed projects, and the one picked is the timer's project", async () => {

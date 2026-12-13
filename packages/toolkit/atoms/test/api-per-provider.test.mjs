@@ -309,6 +309,20 @@ test("the timer's pickers of the second of two providers read its own API, after
 	assert.deepEqual(new Set(requests.map(({ host }) => host)), new Set([hostOf(SERVER_B)]));
 });
 
+test("the timer's pickers of a provider whose role may not read the clients make no clients read, and show no notice", async () => {
+	const memberWithoutClients = [{ permission: 'TIME_TRACKER', enabled: true }];
+	answering([{ host: hostOf(SERVER_A), path: '/role-permissions/me', body: memberWithoutClients }]);
+	await openPage([['a', { apiUrl: SERVER_A }, pickers()]]);
+
+	await signInOn('a');
+
+	const read = (start) => requests.filter(({ path }) => path.startsWith(start)).length;
+	assert.equal(read('/role-permissions/me'), 1);
+	assert.equal(read('/organization-contact'), 0);
+	assert.equal(read('/organization-projects/employee/'), 1, 'the other pickers read as before');
+	assert.deepEqual(toasts, []);
+});
+
 test("with the host's getToken, the projects and teams of each of two providers come from its own API", async () => {
 	const getToken = async () => ({ token: 'host-token', expiresAt: Date.now() + 60 * 60 * 1000 });
 	await openPage([
