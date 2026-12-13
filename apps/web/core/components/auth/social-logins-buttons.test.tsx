@@ -125,6 +125,14 @@ describe('SocialLogins', () => {
 		expect(imports.filter((path) => /check-provider-env-vars|next-auth/.test(path))).toEqual([]);
 		expect(source).not.toMatch(/_CLIENT_ID/);
 	});
+
+	it('does not ship that module through the rule of the shown buttons either', () => {
+		const source = readFileSync(join(__dirname, 'use-shown-auth-providers.ts'), 'utf8');
+
+		expect(source).toMatch(/\bfrom\s+['"]/);
+		expect(source).not.toMatch(/from\s+['"][^'"]*(check-provider-env-vars|next-auth)/);
+		expect(source).not.toMatch(/_CLIENT_ID/);
+	});
 });
 
 /**
