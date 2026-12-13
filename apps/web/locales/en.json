@@ -6697,6 +6697,8 @@
 			"STEP": "Step {step} of {total}",
 			"TEAM": "With my team",
 			"TEAM_TEXT": "Name your team now. You will be its manager.",
+			"TERMS_NOTICE": "By creating an account you agree to the <terms>Terms of service</terms> and acknowledge the <privacy>Privacy policy</privacy>.",
+			"TERMS_ONLY_NOTICE": "By creating an account you agree to the <terms>Terms of service</terms>.",
 			"TITLE": "Create your account",
 			"USE_ANOTHER_EMAIL": "Use another e-mail"
 		},

@@ -6697,6 +6697,8 @@
 			"STEP": "第 {step} 步，共 {total} 步",
 			"TEAM": "和我的团队一起",
 			"TEAM_TEXT": "现在为团队命名。你将担任团队经理。",
+			"TERMS_NOTICE": "创建账户即表示你同意<terms>服务条款</terms>并知悉<privacy>隐私政策</privacy>。",
+			"TERMS_ONLY_NOTICE": "创建账户即表示你同意<terms>服务条款</terms>。",
 			"TITLE": "创建你的账户",
 			"USE_ANOTHER_EMAIL": "使用其他邮箱"
 		},

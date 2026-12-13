@@ -6697,6 +6697,8 @@
 			"STEP": "Schritt {step} von {total}",
 			"TEAM": "Mit meinem Team",
 			"TEAM_TEXT": "Gib deinem Team jetzt einen Namen. Du wirst sein Manager.",
+			"TERMS_NOTICE": "Mit der Registrierung stimmst du den <terms>Nutzungsbedingungen</terms> zu und nimmst die <privacy>Datenschutzrichtlinie</privacy> zur Kenntnis.",
+			"TERMS_ONLY_NOTICE": "Mit der Registrierung stimmst du den <terms>Nutzungsbedingungen</terms> zu.",
 			"TITLE": "Erstelle dein Konto",
 			"USE_ANOTHER_EMAIL": "Andere E-Mail verwenden"
 		},
