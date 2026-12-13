@@ -159,9 +159,9 @@ describe('the Terms under the provider buttons of the sign-up', () => {
 		['google', 'tall'],
 		['google,github', 'tall'],
 		['ever-id', 'tall'],
-		['google,github,twitter', 'tallest'],
-		['ever-id,google', 'tallest'],
-		[ALL_PROVIDERS, 'tallest']
+		['google,github,twitter', 'taller'],
+		['ever-id,google', 'taller'],
+		[ALL_PROVIDERS, 'taller']
 	])('have room on both steps with %s, so the frame does not move between them', async (providers, expected) => {
 		renderSignup(providers);
 		expect(stage()).toBe(expected);

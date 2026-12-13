@@ -27,7 +27,7 @@ import { ACCOUNT_DELETION_PATH } from '@/core/lib/auth/account-deletion';
 import { legalLinksOf, linkAllowed } from '@/core/lib/auth/auth-page-links';
 
 /** The height of the stage beside a scene: the usual one, or one with room for the fullest state of its form. */
-export type TAuthStage = 'usual' | 'tall' | 'tallest';
+export type TAuthStage = 'usual' | 'tall' | 'taller' | 'tallest';
 
 type Props = {
 	title?: string;
@@ -113,7 +113,8 @@ function stageGridOf(hasAside: boolean) {
 const STAGE_HEIGHT: Record<TAuthStage, string> = {
 	usual: 'lg:min-h-[36rem]',
 	tall: 'lg:min-h-[40rem]',
-	tallest: 'lg:min-h-[46.5rem]'
+	taller: 'lg:min-h-[46.5rem]',
+	tallest: 'lg:min-h-[50rem]'
 };
 
 /** With a scene the stage keeps one height, so a step change never moves the frame; alone it fits its content. */
