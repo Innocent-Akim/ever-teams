@@ -39,6 +39,8 @@ type Props = {
 	wide?: boolean;
 	/** Forms that grow in place (a field opening) start at the top, so what is above the new field never moves. */
 	contentAlign?: 'center' | 'top';
+	/** A taller stage beside a scene, for a form whose fullest state would outgrow the usual one and move the frame. */
+	tall?: boolean;
 	/** Footer link to the public account deletion request (/delete-account), for people who cannot sign in. */
 	showDeleteAccountLink?: boolean;
 	/**
@@ -106,11 +108,14 @@ function stageGridOf(hasAside: boolean) {
 }
 
 /** With a scene the stage keeps one height, so a step change never moves the frame; alone it fits its content. */
-function columnHeightOf(hasAside: boolean) {
-	if (hasAside) {
-		return 'lg:min-h-[36rem]';
+function columnHeightOf(hasAside: boolean, tall: boolean) {
+	if (!hasAside) {
+		return undefined;
 	}
-	return undefined;
+	if (tall) {
+		return 'lg:min-h-[40rem]';
+	}
+	return 'lg:min-h-[36rem]';
 }
 
 function columnAlignOf(contentAlign: 'center' | 'top') {
@@ -138,6 +143,7 @@ export function AuthLayout({
 	aside,
 	wide = false,
 	contentAlign = 'center',
+	tall = false,
 	showDeleteAccountLink = false,
 	hideLanguageSwitcher = false,
 	operatorLinksOnly = false
@@ -164,7 +170,7 @@ export function AuthLayout({
 	const trayWidth = trayWidthOf(hasAside, wide);
 	const stageGrid = stageGridOf(hasAside);
 	const columnWidth = columnWidthOf(wide);
-	const columnHeight = columnHeightOf(hasAside);
+	const columnHeight = columnHeightOf(hasAside, tall);
 	const columnAlign = columnAlignOf(contentAlign);
 	const pictureAlt = t('TITLE', { appName: APP_NAME });
 	const year = new Date().getFullYear();
