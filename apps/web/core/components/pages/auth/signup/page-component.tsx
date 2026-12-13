@@ -64,7 +64,7 @@ function stageOf(hasTerms: boolean, termsUnderProviders: TTermsUnderProviders): 
 		return 'usual';
 	}
 	if (termsUnderProviders === 'under-several-rows') {
-		return 'taller';
+		return 'tallest';
 	}
 	return 'tall';
 }
