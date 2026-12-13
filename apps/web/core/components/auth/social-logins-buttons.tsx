@@ -21,7 +21,12 @@ function providerCellClassOf(spansRow: boolean) {
 	return undefined;
 }
 
-export default function SocialLogins() {
+interface ISocialLogins {
+	/** The id of a sentence about what these providers' buttons do. Ever ID has its own confirmation. */
+	providersNoticeId?: string;
+}
+
+export default function SocialLogins({ providersNoticeId }: Readonly<ISocialLogins>) {
 	const t = useTranslations();
 	const { everId, socialProviders } = useShownAuthProviders();
 	const hasProviders = socialProviders.length > 0;
@@ -68,7 +73,12 @@ export default function SocialLogins() {
 										void signInFunction(provider);
 									}}
 								>
-									<Button type="submit" variant="outline" className="w-full max-sm:h-11">
+									<Button
+										type="submit"
+										variant="outline"
+										aria-describedby={providersNoticeId}
+										className="w-full max-sm:h-11"
+									>
 										{PROVIDER_ICONS[provider.id]}
 										{provider.name}
 									</Button>

@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import SocialLogins from '@/core/components/auth/social-logins-buttons';
+import { useShownAuthProviders } from '@/core/components/auth/use-shown-auth-providers';
 import HCaptcha from '@hcaptcha/react-hcaptcha';
 import Turnstile from 'react-turnstile';
 import { cn } from '@/core/lib/helpers';
@@ -44,6 +45,8 @@ const TOTAL_STEPS = 2;
 
 const TERMS_NOTICE_ID = 'signup-terms-notice';
 
+const SOCIAL_PROVIDERS_PER_ROW = 2;
+
 const FIRST_STEP_FIELDS = ['name', 'email', 'recaptcha'] as const;
 
 function hasFirstStepError(errors: Record<string, string> | undefined) {
@@ -67,12 +70,17 @@ function termsNoticeIdOf(isShown: boolean) {
 	return undefined;
 }
 
-/** Room for the sentence about the Terms, so it never moves the frame. */
-function stageOf(showsTermsNotice: boolean): TAuthStage {
-	if (showsTermsNotice) {
-		return 'tall';
+/** Room for the sentence about the Terms, so it never moves the frame: it can stand under several rows of buttons. */
+function stageOf(showsTermsNotice: boolean, socialProviderCount: number, hasEverIdButton: boolean): TAuthStage {
+	if (!showsTermsNotice) {
+		return 'usual';
 	}
-	return 'usual';
+	const hasSocialProvider = socialProviderCount > 0;
+	const hasSeveralRows = hasEverIdButton || socialProviderCount > SOCIAL_PROVIDERS_PER_ROW;
+	if (hasSocialProvider && hasSeveralRows) {
+		return 'tallest';
+	}
+	return 'tall';
 }
 
 function teamNameOf(startMode: TStartMode, teamName: string, name: string) {
@@ -110,6 +118,10 @@ function AuthSignup() {
 	// An Ever ID sign-up asks about the documents in its own confirmation
 	const isOrdinarySignup = !everId;
 	const showsTermsNotice = isOrdinarySignup && Boolean(legalLinksOf().termsLink);
+	// A social provider creates the account from the first step, without passing by the second one
+	const { everId: everIdButton, socialProviders } = useShownAuthProviders();
+	const createsAccountFromFirstStep = isFirstStep && socialProviders.length > 0;
+	const showsTermsUnderProviders = showsTermsNotice && createsAccountFromFirstStep;
 
 	// The API answers about the name or the address after the second step: show it where the field is
 	useEffect(() => {
@@ -183,7 +195,7 @@ function AuthSignup() {
 			headerLinkHref={DEFAULT_APP_PATH}
 			aside={scene}
 			contentAlign="top"
-			stage={stageOf(showsTermsNotice)}
+			stage={stageOf(showsTermsNotice, socialProviders.length, Boolean(everIdButton))}
 		>
 			{showsSentState && (
 				<AuthState
@@ -252,7 +264,8 @@ function AuthSignup() {
 						)}
 					</div>
 				</form>
-				{isFirstStep && <SocialLogins />}
+				{isFirstStep && <SocialLogins providersNoticeId={termsNoticeIdOf(showsTermsUnderProviders)} />}
+				{showsTermsUnderProviders && <SignupTermsNotice id={TERMS_NOTICE_ID} className="mt-4" />}
 			</div>
 		</AuthLayout>
 	);
