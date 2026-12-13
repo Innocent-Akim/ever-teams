@@ -18,7 +18,7 @@ export interface ConfigBaseProps {
 
 export type PersistNavigationConfig = ConfigBaseProps['persistNavigation'];
 
-/** The web app's rule: the value none turns a link off, an empty one keeps the default. */
+/** The web app's rule: the value none turns a link off. */
 function optionalLink(link: string): string {
 	const isTurnedOff = link.trim().toLowerCase() === 'none';
 	if (isTurnedOff) {
