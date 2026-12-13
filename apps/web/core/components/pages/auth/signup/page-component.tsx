@@ -23,7 +23,9 @@ import { playStepArrival } from '@/core/components/auth/kit/auth-step';
 import { AUTH_HINT, AUTH_QUIET_LINK, AUTH_TEXT_LINK } from '@/core/components/auth/kit/auth-recipes';
 import { AccountScene, InboxScene, TeamScene } from '@/core/components/auth/scenes/auth-scenes';
 import { defaultTeamNameOf } from '@/core/lib/utils/default-team-name';
+import { legalLinksOf } from '@/core/lib/auth/auth-page-links';
 import type { IEverIdSignupPrefill } from '@/core/types/interfaces/auth/ever-id';
+import { SignupTermsNotice } from './signup-terms-notice';
 
 /** The Ever ID part of the sign-up form (null for the usual sign-up). */
 type TEverIdSignup = {
@@ -40,6 +42,8 @@ type TEverIdSignup = {
 
 const TOTAL_STEPS = 2;
 
+const TERMS_NOTICE_ID = 'signup-terms-notice';
+
 const FIRST_STEP_FIELDS = ['name', 'email', 'recaptcha'] as const;
 
 function hasFirstStepError(errors: Record<string, string> | undefined) {
@@ -54,6 +58,13 @@ function stepNumberOf(isFirstStep: boolean) {
 		return 1;
 	}
 	return 2;
+}
+
+function termsNoticeIdOf(isShown: boolean) {
+	if (isShown) {
+		return TERMS_NOTICE_ID;
+	}
+	return undefined;
 }
 
 function teamNameOf(startMode: TStartMode, teamName: string, name: string) {
@@ -88,6 +99,9 @@ function AuthSignup() {
 	const errorList = errors as unknown as Record<string, string>;
 	const sendsBackToFirstStep = !isFirstStep && hasFirstStepError(errorList);
 	const isSent = Boolean(verifyEmailSentTo);
+	// An Ever ID sign-up asks about the documents in its own confirmation
+	const isOrdinarySignup = !everId;
+	const showsTermsNotice = isOrdinarySignup && Boolean(legalLinksOf().termsLink);
 
 	// The API answers about the name or the address after the second step: show it where the field is
 	useEffect(() => {
@@ -161,6 +175,7 @@ function AuthSignup() {
 			headerLinkHref={DEFAULT_APP_PATH}
 			aside={scene}
 			contentAlign="top"
+			tall={showsTermsNotice}
 		>
 			{showsSentState && (
 				<AuthState
@@ -223,6 +238,7 @@ function AuthSignup() {
 									loading={loading}
 									startMode={startMode}
 									onStartModeChange={handleStartModeChange}
+									showsTermsNotice={showsTermsNotice}
 								/>
 							</div>
 						)}
@@ -469,13 +485,15 @@ export function ChooseModeForm({
 	onPreviousStep,
 	loading,
 	startMode,
-	onStartModeChange
+	onStartModeChange,
+	showsTermsNotice = false
 }: IStepProps & {
 	errors: Record<string, string>;
 	onPreviousStep?: () => void;
 	loading?: boolean;
 	startMode: TStartMode;
 	onStartModeChange: (mode: TStartMode) => void;
+	showsTermsNotice?: boolean;
 }) {
 	const t = useTranslations();
 	const isTeamMode = startMode === 'team';
@@ -573,10 +591,17 @@ export function ChooseModeForm({
 					<ArrowLeft aria-hidden="true" />
 					{t('common.BACK')}
 				</button>
-				<Button type="submit" disabled={loading} className="min-w-36 max-sm:h-11">
+				<Button
+					type="submit"
+					disabled={loading}
+					aria-describedby={termsNoticeIdOf(showsTermsNotice)}
+					className="min-w-36 max-sm:h-11"
+				>
 					{t('auth.signUp.GET_STARTED')}
 				</Button>
 			</div>
+
+			{showsTermsNotice && <SignupTermsNotice id={TERMS_NOTICE_ID} className="mt-4" />}
 		</div>
 	);
 }
