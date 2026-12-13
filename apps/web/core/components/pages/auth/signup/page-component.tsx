@@ -8,8 +8,6 @@ import { AuthLayout, type TAuthStage } from '@/core/components/layouts/default-l
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import SocialLogins from '@/core/components/auth/social-logins-buttons';
-import { useShownAuthProviders } from '@/core/components/auth/use-shown-auth-providers';
 import HCaptcha from '@hcaptcha/react-hcaptcha';
 import Turnstile from 'react-turnstile';
 import { cn } from '@/core/lib/helpers';
@@ -26,7 +24,8 @@ import { AccountScene, InboxScene, TeamScene } from '@/core/components/auth/scen
 import { defaultTeamNameOf } from '@/core/lib/utils/default-team-name';
 import { legalLinksOf } from '@/core/lib/auth/auth-page-links';
 import type { IEverIdSignupPrefill } from '@/core/types/interfaces/auth/ever-id';
-import { SignupTermsNotice } from './signup-terms-notice';
+import { SocialLoginsWithTerms, useTermsUnderProviders, type TTermsUnderProviders } from '../social-logins-with-terms';
+import { SignupTermsNotice, TERMS_NOTICE_ID, termsNoticeIdOf } from './signup-terms-notice';
 
 /** The Ever ID part of the sign-up form (null for the usual sign-up). */
 type TEverIdSignup = {
@@ -42,10 +41,6 @@ type TEverIdSignup = {
 } | null;
 
 const TOTAL_STEPS = 2;
-
-const TERMS_NOTICE_ID = 'signup-terms-notice';
-
-const SOCIAL_PROVIDERS_PER_ROW = 2;
 
 const FIRST_STEP_FIELDS = ['name', 'email', 'recaptcha'] as const;
 
@@ -63,21 +58,12 @@ function stepNumberOf(isFirstStep: boolean) {
 	return 2;
 }
 
-function termsNoticeIdOf(isShown: boolean) {
-	if (isShown) {
-		return TERMS_NOTICE_ID;
-	}
-	return undefined;
-}
-
-/** Room for the sentence about the Terms, so it never moves the frame: it can stand under several rows of buttons. */
-function stageOf(hasTerms: boolean, socialProviderCount: number, hasEverIdButton: boolean): TAuthStage {
+/** Room for the sentence about the Terms, under the buttons of the first step or at the last one: the frame stays. */
+function stageOf(hasTerms: boolean, termsUnderProviders: TTermsUnderProviders): TAuthStage {
 	if (!hasTerms) {
 		return 'usual';
 	}
-	const hasSocialProvider = socialProviderCount > 0;
-	const hasSeveralRows = hasEverIdButton || socialProviderCount > SOCIAL_PROVIDERS_PER_ROW;
-	if (hasSocialProvider && hasSeveralRows) {
+	if (termsUnderProviders === 'under-several-rows') {
 		return 'tallest';
 	}
 	return 'tall';
@@ -121,10 +107,7 @@ function AuthSignup() {
 	const bringsNoDocument = everId?.prefill?.terms.length === 0;
 	const needsTermsNotice = isOrdinarySignup || bringsNoDocument;
 	const showsTermsNotice = hasTerms && needsTermsNotice;
-	// A social provider creates the account from the first step, without passing by the second one
-	const { everId: everIdButton, socialProviders } = useShownAuthProviders();
-	const createsAccountFromFirstStep = isFirstStep && socialProviders.length > 0;
-	const showsTermsUnderProviders = showsTermsNotice && createsAccountFromFirstStep;
+	const termsUnderProviders = useTermsUnderProviders();
 
 	// The API answers about the name or the address after the second step: show it where the field is
 	useEffect(() => {
@@ -198,7 +181,7 @@ function AuthSignup() {
 			headerLinkHref={DEFAULT_APP_PATH}
 			aside={scene}
 			contentAlign="top"
-			stage={stageOf(hasTerms, socialProviders.length, Boolean(everIdButton))}
+			stage={stageOf(hasTerms, termsUnderProviders)}
 		>
 			{showsSentState && (
 				<AuthState
@@ -267,8 +250,7 @@ function AuthSignup() {
 						)}
 					</div>
 				</form>
-				{isFirstStep && <SocialLogins providersNoticeId={termsNoticeIdOf(showsTermsUnderProviders)} />}
-				{showsTermsUnderProviders && <SignupTermsNotice id={TERMS_NOTICE_ID} className="mt-4" />}
+				{isFirstStep && <SocialLoginsWithTerms namesTerms={needsTermsNotice} />}
 			</div>
 		</AuthLayout>
 	);

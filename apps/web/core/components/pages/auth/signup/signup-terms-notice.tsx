@@ -4,6 +4,16 @@ import { cn } from '@/core/lib/helpers';
 import { legalLinksOf } from '@/core/lib/auth/auth-page-links';
 import { AUTH_HINT, AUTH_TEXT_LINK } from '@/core/components/auth/kit/auth-recipes';
 
+export const TERMS_NOTICE_ID = 'signup-terms-notice';
+
+/** What the button that creates the account is described by, when the sentence is shown. */
+export function termsNoticeIdOf(isShown: boolean) {
+	if (isShown) {
+		return TERMS_NOTICE_ID;
+	}
+	return undefined;
+}
+
 /** Opens in a new tab: what the person typed in the form stays. */
 function documentLinkTo(href: string) {
 	return function DocumentLink(name: ReactNode) {
