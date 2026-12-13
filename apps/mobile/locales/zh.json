@@ -188,6 +188,8 @@
 		"tapContinue": "继续",
 		"tapJoin": "加入",
 		"createTeam": "创建团队",
+		"termsNotice": "创建账户即表示你同意<terms>服务条款</terms>并知悉<privacy>隐私政策</privacy>。",
+		"termsOnlyNotice": "创建账户即表示你同意<terms>服务条款</terms>。",
 		"invalidConfirmCode": "验证码无效",
 		"securityCodeSent": "安全码已发送到新邮箱",
 		"codeSentTo": "我们已将验证码发送至：",

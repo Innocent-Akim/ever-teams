@@ -188,6 +188,8 @@
 		"tapContinue": "يكمل",
 		"tapJoin": "ينضم",
 		"createTeam": "إنشاء فريق",
+		"termsNotice": "بإنشاء حساب، فإنك توافق على <terms>شروط الخدمة</terms> وتأخذ علمًا بـ<privacy>سياسة الخصوصية</privacy>.",
+		"termsOnlyNotice": "بإنشاء حساب، فإنك توافق على <terms>شروط الخدمة</terms>.",
 		"invalidConfirmCode": "رمز التأكيد غير صالح",
 		"securityCodeSent": "تم إرسال رمز الأمان على البريد الإلكتروني الجديد",
 		"codeSentTo": "أرسلنا رمزًا إلى:",

@@ -74,6 +74,8 @@
 	"loginScreen.userNameFieldPlaceholder": "form.NAME_PLACEHOLDER",
 	"loginScreen.tapContinue": "common.CONTINUE",
 	"loginScreen.tapJoin": "pages.auth.JOIN",
+	"loginScreen.termsNotice": "auth.signUp.TERMS_NOTICE",
+	"loginScreen.termsOnlyNotice": "auth.signUp.TERMS_ONLY_NOTICE",
 	"myWorkScreen.name": "settings.taskProperties.iconLibrary.work",
 	"myWorkScreen.estimateLabel": "common.ESTIMATE",
 	"myWorkScreen.statusText": "common.STATUS",

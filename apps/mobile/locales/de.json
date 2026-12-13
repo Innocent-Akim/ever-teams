@@ -188,6 +188,8 @@
 		"tapContinue": "Weiter",
 		"tapJoin": "Beitreten",
 		"createTeam": "Team erstellen",
+		"termsNotice": "Mit der Registrierung stimmst du den <terms>Nutzungsbedingungen</terms> zu und nimmst die <privacy>Datenschutzrichtlinie</privacy> zur Kenntnis.",
+		"termsOnlyNotice": "Mit der Registrierung stimmst du den <terms>Nutzungsbedingungen</terms> zu.",
 		"invalidConfirmCode": "Ungültiger Bestätigungscode",
 		"securityCodeSent": "Der Sicherheitscode wurde an die neue E-Mail-Adresse gesendet",
 		"codeSentTo": "Wir haben einen Code gesendet an:",

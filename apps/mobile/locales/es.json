@@ -188,6 +188,8 @@
 		"tapContinue": "Continuar",
 		"tapJoin": "Unirse",
 		"createTeam": "Crear equipo",
+		"termsNotice": "Al crear una cuenta, aceptas los <terms>Términos de servicio</terms> y tomas conocimiento de la <privacy>Política de privacidad</privacy>.",
+		"termsOnlyNotice": "Al crear una cuenta, aceptas los <terms>Términos de servicio</terms>.",
 		"invalidConfirmCode": "Código de confirmación no válido",
 		"securityCodeSent": "Se envió un código de seguridad al nuevo correo",
 		"codeSentTo": "Enviamos un código a:",

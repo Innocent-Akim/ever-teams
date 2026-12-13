@@ -188,6 +188,8 @@
 		"tapContinue": "Continuer",
 		"tapJoin": "Rejoindre",
 		"createTeam": "Créer l'équipe",
+		"termsNotice": "En créant un compte, vous acceptez les <terms>Conditions d'utilisation</terms> et prenez acte de la <privacy>Politique de confidentialité</privacy>.",
+		"termsOnlyNotice": "En créant un compte, vous acceptez les <terms>Conditions d'utilisation</terms>.",
 		"invalidConfirmCode": "Code de confirmation invalide",
 		"securityCodeSent": "Le code de sécurité a été envoyé sur le nouvel e-mail",
 		"codeSentTo": "Nous avons envoyé un code à :",

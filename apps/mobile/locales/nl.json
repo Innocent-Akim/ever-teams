@@ -188,6 +188,8 @@
 		"tapContinue": "Doorgaan",
 		"tapJoin": "Word lid",
 		"createTeam": "Team maken",
+		"termsNotice": "Door een account aan te maken ga je akkoord met de <terms>Servicevoorwaarden</terms> en neem je kennis van het <privacy>Privacybeleid</privacy>.",
+		"termsOnlyNotice": "Door een account aan te maken ga je akkoord met de <terms>Servicevoorwaarden</terms>.",
 		"invalidConfirmCode": "Ongeldige bevestigingscode",
 		"securityCodeSent": "De beveiligingscode is naar het nieuwe e-mailadres gestuurd",
 		"codeSentTo": "We hebben een code gestuurd naar:",

@@ -188,6 +188,8 @@
 		"tapContinue": "계속하다",
 		"tapJoin": "가입하다",
 		"createTeam": "팀 만들기",
+		"termsNotice": "계정을 만들면 <terms>이용약관</terms>에 동의하고 <privacy>개인정보 처리방침</privacy>을 확인한 것으로 간주됩니다.",
+		"termsOnlyNotice": "계정을 만들면 <terms>이용약관</terms>에 동의한 것으로 간주됩니다.",
 		"invalidConfirmCode": "잘못된 확인 코드",
 		"securityCodeSent": "보안 코드가 새 이메일로 전송되었습니다",
 		"codeSentTo": "코드를 보냈습니다:",
