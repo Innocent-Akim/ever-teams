@@ -10,9 +10,10 @@ const mockCreateDailyPlan = jest.fn();
 const mockCloseModal = jest.fn();
 // The day the calendar stand-in hands to the form when it is clicked
 let mockPickedDay: Date | undefined;
+let mockEmployeePlans: Array<{ date: string; tasks: Array<{ id: string }> }> = [];
 
 jest.mock('@/core/hooks/daily-plans/use-employee-daily-plans', () => ({
-	useEmployeeDailyPlans: () => ({ employeeDailyPlans: { items: [] } })
+	useEmployeeDailyPlans: () => ({ employeeDailyPlans: { items: mockEmployeePlans } })
 }));
 
 jest.mock('@/core/hooks/daily-plans/use-create-daily-plan', () => ({
@@ -55,14 +56,27 @@ jest.mock('@/core/components/common/ever-card', () => ({
 }));
 
 jest.mock('@/core/components/common/calendar', () => ({
-	Calendar: ({ selected, onSelect }: { selected: Date; onSelect: (day: Date | undefined) => void }) => (
-		<>
-			<output data-testid="selected-day">{moment(selected).format('YYYY-MM-DD')}</output>
-			<button type="button" onClick={() => onSelect(mockPickedDay)}>
-				pick day
-			</button>
-		</>
-	)
+	Calendar: ({
+		selected,
+		defaultMonth,
+		onSelect
+	}: {
+		selected: Date;
+		defaultMonth?: Date;
+		onSelect: (day: Date | undefined) => void;
+	}) => {
+		// react-day-picker 8 reads `defaultMonth` once, when it mounts
+		const [shownMonth] = React.useState(() => defaultMonth ?? moment().toDate());
+		return (
+			<>
+				<output data-testid="selected-day">{moment(selected).format('YYYY-MM-DD')}</output>
+				<output data-testid="shown-month">{moment(shownMonth).format('YYYY-MM')}</output>
+				<button type="button" onClick={() => onSelect(mockPickedDay)}>
+					pick day
+				</button>
+			</>
+		);
+	}
 }));
 
 let clock = 0;
@@ -80,7 +94,17 @@ const planForm = (open: boolean) => (
 	/>
 );
 
+const plansFrom = (firstDay: string, dayCount: number) =>
+	Array.from({ length: dayCount }, (_, offset) => ({
+		date: `${moment(firstDay).add(offset, 'day').format('YYYY-MM-DD')}T00:00:00.000Z`,
+		tasks: [{ id: 'task-1' }]
+	}));
+
+const plansThroughOctoberEnd = () => plansFrom('2026-10-14', 18);
+
 const selectedDay = () => screen.getByTestId('selected-day').textContent;
+
+const shownMonth = () => screen.getByTestId('shown-month').textContent;
 
 const pickDay = (day: Date) => {
 	mockPickedDay = day;
@@ -105,16 +129,30 @@ describe('CreateDailyPlanFormModal across midnight', () => {
 	beforeEach(() => {
 		mockCreateDailyPlan.mockResolvedValue(undefined);
 		mockPickedDay = undefined;
+		mockEmployeePlans = [];
 		// The main button follows the last option chosen, which the form keeps in localStorage
 		window.localStorage.clear();
 	});
 
-	it('preselects tomorrow when a form mounted the day before is opened', () => {
+	it('preselects today when a form mounted the day before is opened', () => {
 		setClock(new Date(2026, 9, 14, 10, 0));
 		const { rerender } = render(planForm(false));
 
 		setClock(new Date(2026, 9, 15, 10, 0));
 		rerender(planForm(true));
+
+		expect(selectedDay()).toBe('2026-10-15');
+	});
+
+	it('preselects the first day the task is not planned on yet', () => {
+		mockEmployeePlans = [
+			{ date: '2026-10-14T00:00:00.000Z', tasks: [{ id: 'task-1' }] },
+			{ date: '2026-10-15T00:00:00.000Z', tasks: [{ id: 'task-1' }] },
+			{ date: '2026-10-16T00:00:00.000Z', tasks: [{ id: 'task-2' }] }
+		];
+		setClock(new Date(2026, 9, 14, 10, 0));
+
+		render(planForm(true));
 
 		expect(selectedDay()).toBe('2026-10-16');
 	});
@@ -130,14 +168,27 @@ describe('CreateDailyPlanFormModal across midnight', () => {
 		expect(selectedDay()).toBe('2026-10-20');
 	});
 
+	it('drops a day picked before the form was closed once it went past', () => {
+		setClock(new Date(2026, 9, 14, 10, 0));
+		const { rerender } = render(planForm(true));
+		pickDay(new Date(2026, 9, 14));
+
+		rerender(planForm(false));
+		setClock(new Date(2026, 9, 15, 10, 0));
+		rerender(planForm(true));
+
+		expect(selectedDay()).toBe('2026-10-15');
+	});
+
 	it('ignores yesterday picked in a calendar left open past midnight', () => {
 		setClock(new Date(2026, 9, 14, 23, 50));
 		render(planForm(true));
+		pickDay(new Date(2026, 9, 16));
 
 		setClock(new Date(2026, 9, 15, 0, 10));
 		pickDay(new Date(2026, 9, 14));
 
-		expect(selectedDay()).toBe('2026-10-15');
+		expect(selectedDay()).toBe('2026-10-16');
 	});
 
 	it('does not plan a day that passed while the form stayed open', async () => {
@@ -149,8 +200,49 @@ describe('CreateDailyPlanFormModal across midnight', () => {
 		setClock(new Date(2026, 9, 15, 0, 10));
 		submitForm();
 
-		await waitFor(() => expect(selectedDay()).toBe('2026-10-16'));
+		await waitFor(() => expect(selectedDay()).toBe('2026-10-15'));
 		expect(mockCreateDailyPlan).not.toHaveBeenCalled();
+	});
+
+	it('asks to confirm the new day when the preselected day passed while the form stayed open', async () => {
+		setClock(new Date(2026, 9, 14, 23, 50));
+		render(planForm(true));
+
+		setClock(new Date(2026, 9, 15, 0, 10));
+		submitForm();
+
+		await waitFor(() => expect(selectedDay()).toBe('2026-10-15'));
+		expect(mockCreateDailyPlan).not.toHaveBeenCalled();
+
+		submitForm();
+
+		await waitFor(() =>
+			expect(mockCreateDailyPlan).toHaveBeenCalledWith(expect.objectContaining({ date: '2026-10-15' }))
+		);
+	});
+
+	it('keeps the day the form showed when it renders again after midnight', async () => {
+		setClock(new Date(2026, 9, 14, 23, 50));
+		const { rerender } = render(planForm(true));
+
+		setClock(new Date(2026, 9, 15, 0, 10));
+		rerender(planForm(true));
+		expect(selectedDay()).toBe('2026-10-14');
+		submitForm();
+
+		await waitFor(() => expect(selectedDay()).toBe('2026-10-15'));
+		expect(mockCreateDailyPlan).not.toHaveBeenCalled();
+	});
+
+	it('moves the preselected day when the plans load after the form opened', () => {
+		setClock(new Date(2026, 9, 14, 10, 0));
+		const { rerender } = render(planForm(true));
+		expect(selectedDay()).toBe('2026-10-14');
+
+		mockEmployeePlans = [{ date: '2026-10-14T00:00:00.000Z', tasks: [{ id: 'task-1' }] }];
+		rerender(planForm(true));
+
+		expect(selectedDay()).toBe('2026-10-15');
 	});
 
 	it('keeps the form open when Select & close meets a day that passed', async () => {
@@ -161,12 +253,12 @@ describe('CreateDailyPlanFormModal across midnight', () => {
 		setClock(new Date(2026, 9, 15, 0, 10));
 		fireEvent.click(screen.getByText('common.SELECT_AND_CLOSE'));
 
-		await waitFor(() => expect(selectedDay()).toBe('2026-10-16'));
+		await waitFor(() => expect(selectedDay()).toBe('2026-10-15'));
 		expect(mockCloseModal).not.toHaveBeenCalled();
 		expect(mockCreateDailyPlan).not.toHaveBeenCalled();
 	});
 
-	it('closes the form with Select & close on an upcoming day', async () => {
+	it('closes the form with Select & close on the preselected day', async () => {
 		setClock(new Date(2026, 9, 14, 10, 0));
 		render(planForm(true));
 
@@ -176,7 +268,7 @@ describe('CreateDailyPlanFormModal across midnight', () => {
 		await waitFor(() => expect(mockCreateDailyPlan).toHaveBeenCalledTimes(1));
 	});
 
-	it('plans the selected day while it is still upcoming', async () => {
+	it('plans today when no other day was picked', async () => {
 		setClock(new Date(2026, 9, 14, 10, 0));
 		render(planForm(true));
 
@@ -184,8 +276,71 @@ describe('CreateDailyPlanFormModal across midnight', () => {
 
 		await waitFor(() =>
 			expect(mockCreateDailyPlan).toHaveBeenCalledWith(
-				expect.objectContaining({ date: '2026-10-15', taskId: 'task-1', employeeId: 'employee-1' })
+				expect.objectContaining({ date: '2026-10-14', taskId: 'task-1', employeeId: 'employee-1' })
 			)
+		);
+	});
+
+	it('opens the calendar on the month of the preselected day', () => {
+		mockEmployeePlans = plansThroughOctoberEnd();
+		setClock(new Date(2026, 9, 14, 10, 0));
+
+		render(planForm(true));
+
+		expect(selectedDay()).toBe('2026-11-01');
+		expect(shownMonth()).toBe('2026-11');
+	});
+
+	it('moves the calendar to the month of the preselected day when the plans load after it opened', () => {
+		setClock(new Date(2026, 9, 14, 10, 0));
+		const { rerender } = render(planForm(true));
+		expect(shownMonth()).toBe('2026-10');
+
+		mockEmployeePlans = plansThroughOctoberEnd();
+		rerender(planForm(true));
+
+		expect(shownMonth()).toBe('2026-11');
+	});
+
+	it('moves the calendar to the month of the recovered day when the form is submitted after midnight', async () => {
+		mockEmployeePlans = plansFrom('2026-11-01', 8);
+		setClock(new Date(2026, 9, 31, 23, 50));
+		render(planForm(true));
+		expect(shownMonth()).toBe('2026-10');
+
+		setClock(new Date(2026, 10, 1, 0, 10));
+		submitForm();
+
+		await waitFor(() => expect(selectedDay()).toBe('2026-11-09'));
+		expect(shownMonth()).toBe('2026-11');
+		expect(mockCreateDailyPlan).not.toHaveBeenCalled();
+
+		submitForm();
+
+		await waitFor(() =>
+			expect(mockCreateDailyPlan).toHaveBeenCalledWith(expect.objectContaining({ date: '2026-11-09' }))
+		);
+	});
+
+	it('keeps the calendar as it is when a day is picked', () => {
+		setClock(new Date(2026, 9, 14, 10, 0));
+		render(planForm(true));
+
+		pickDay(new Date(2026, 10, 5));
+
+		expect(selectedDay()).toBe('2026-11-05');
+		expect(shownMonth()).toBe('2026-10');
+	});
+
+	it('plans the day the calendar shows when today is already planned', async () => {
+		mockEmployeePlans = [{ date: '2026-10-14T00:00:00.000Z', tasks: [{ id: 'task-1' }] }];
+		setClock(new Date(2026, 9, 14, 10, 0));
+		render(planForm(true));
+
+		submitForm();
+
+		await waitFor(() =>
+			expect(mockCreateDailyPlan).toHaveBeenCalledWith(expect.objectContaining({ date: '2026-10-15' }))
 		);
 	});
 });
