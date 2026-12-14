@@ -711,7 +711,10 @@
 				"APPS": "Apps en sites",
 				"NO_APPS": "Geen app of site vastgelegd in deze tien minuten.",
 				"OPEN_FULL": "Screenshot op volledige grootte openen",
-				"SHOT_OF": "Screenshot {index} van {count}"
+				"SHOT_OF": "Screenshot {index} van {count}",
+				"DOWNLOAD_SHOT": "Screenshot downloaden",
+				"DOWNLOAD_OPENED": "De screenshot kon niet worden gedownload, hij is geopend in een nieuw tabblad",
+				"DOWNLOAD_FAILED": "De screenshot kon niet worden gedownload. Sta pop-ups toe voor deze site om hem in een nieuw tabblad te openen."
 			},
 			"BULK_EDIT": {
 				"TITLE": "{count, plural, one {# invoer bewerken} other {# invoeren bewerken}}",

@@ -78,13 +78,13 @@ function withoutEdgeDotsAndDashes(text: string): string {
 	return text.slice(start, end);
 }
 
-/** The workspace's name as a file name stem: what file systems refuse dropped, words joined by dashes. */
-function fileNameStemOf(workspaceName: string): string {
-	const printable = Array.from(workspaceName).map(printableCharacterOf).join('');
+/** A name as a file name stem: what file systems refuse dropped, words joined by dashes, `fallback` if none is left. */
+export function fileNameStemOf(name: string, fallback = 'workspace'): string {
+	const printable = Array.from(name).map(printableCharacterOf).join('');
 	const safe = printable.replace(UNSAFE_FILE_NAME_CHARACTERS, ' ').trim().replace(SPACES, '-');
 	const joined = withoutEdgeDotsAndDashes(safe.replace(REPEATED_DASHES, '-'));
 	const shortened = Array.from(joined).slice(0, MAX_FILE_NAME_STEM).join('');
-	return withoutEdgeDotsAndDashes(shortened) || 'workspace';
+	return withoutEdgeDotsAndDashes(shortened) || fallback;
 }
 
 /** The name of the downloaded archive: the workspace and the day of the export, e.g. `Acme-data-2026-11-14.zip`. */

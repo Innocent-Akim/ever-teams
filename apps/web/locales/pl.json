@@ -711,7 +711,10 @@
 				"APPS": "Aplikacje i strony",
 				"NO_APPS": "W tych dziesięciu minutach nie zapisano żadnej aplikacji ani strony.",
 				"OPEN_FULL": "Otwórz zrzut w pełnym rozmiarze",
-				"SHOT_OF": "Zrzut {index} z {count}"
+				"SHOT_OF": "Zrzut {index} z {count}",
+				"DOWNLOAD_SHOT": "Pobierz zrzut",
+				"DOWNLOAD_OPENED": "Nie udało się pobrać zrzutu, został otwarty w nowej karcie",
+				"DOWNLOAD_FAILED": "Nie udało się pobrać zrzutu. Zezwól na wyskakujące okna dla tej strony, aby otworzyć go w nowej karcie."
 			},
 			"BULK_EDIT": {
 				"TITLE": "{count, plural, one {Edytuj # wpis} few {Edytuj # wpisy} many {Edytuj # wpisów} other {Edytuj # wpisu}}",

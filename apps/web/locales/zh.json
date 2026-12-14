@@ -711,7 +711,10 @@
 				"APPS": "应用和网站",
 				"NO_APPS": "这十分钟内没有记录任何应用或网站。",
 				"OPEN_FULL": "打开原尺寸截图",
-				"SHOT_OF": "第 {index} 张截图，共 {count} 张"
+				"SHOT_OF": "第 {index} 张截图，共 {count} 张",
+				"DOWNLOAD_SHOT": "下载截图",
+				"DOWNLOAD_OPENED": "无法下载截图，已在新标签页中打开",
+				"DOWNLOAD_FAILED": "无法下载截图。请允许此网站的弹出窗口，以便在新标签页中打开。"
 			},
 			"BULK_EDIT": {
 				"TITLE": "{count, plural, other {编辑 # 条记录}}",

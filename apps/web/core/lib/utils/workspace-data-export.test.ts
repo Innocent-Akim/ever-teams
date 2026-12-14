@@ -1,6 +1,7 @@
 import {
 	WORKSPACE_EXPORT_PERMISSION,
 	canExportWorkspaceData,
+	fileNameStemOf,
 	holdsWorkspaceExportPermission,
 	isCompleteZipArchive,
 	workspaceExportFileName
@@ -93,6 +94,30 @@ describe('workspace data export rules', () => {
 
 		it('never starts with a dot, so the file is not hidden', () => {
 			expect(workspaceExportFileName('...acme', day)).toBe('acme-data-2026-11-14.zip');
+		});
+	});
+
+	describe('the file name stem', () => {
+		it('is the name with its words joined by dashes', () => {
+			expect(fileNameStemOf('Jane  Doe')).toBe('Jane-Doe');
+		});
+
+		it('gives back the fallback the caller asks for when nothing of the name can be kept', () => {
+			expect(fileNameStemOf(' /:*? ', 'member')).toBe('member');
+			expect(fileNameStemOf('..', '')).toBe('');
+		});
+
+		it('keeps "workspace" as the fallback when the caller names none', () => {
+			expect(fileNameStemOf('///')).toBe('workspace');
+		});
+
+		it('does not use the fallback when a name is left', () => {
+			expect(fileNameStemOf('Jane', 'member')).toBe('Jane');
+		});
+
+		it('leaves no path separator, so a name cannot walk out of the downloads folder', () => {
+			expect(fileNameStemOf('../../etc/passwd', '')).toBe('etc-passwd');
+			expect(fileNameStemOf('C:\\Users\\jane', '')).toBe('C-Users-jane');
 		});
 	});
 

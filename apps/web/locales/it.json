@@ -711,7 +711,10 @@
 				"APPS": "App e siti",
 				"NO_APPS": "Nessuna app né sito registrato in questi dieci minuti.",
 				"OPEN_FULL": "Apri lo screenshot a grandezza piena",
-				"SHOT_OF": "Screenshot {index} di {count}"
+				"SHOT_OF": "Screenshot {index} di {count}",
+				"DOWNLOAD_SHOT": "Scarica lo screenshot",
+				"DOWNLOAD_OPENED": "Impossibile scaricare lo screenshot, si è aperto in una nuova scheda",
+				"DOWNLOAD_FAILED": "Impossibile scaricare lo screenshot. Consenti i pop-up per questo sito per aprirlo in una nuova scheda."
 			},
 			"BULK_EDIT": {
 				"TITLE": "{count, plural, one {Modifica # voce} other {Modifica # voci}}",

@@ -24,6 +24,7 @@ import {
 import type { DiaryShot, DiarySlot } from '@/core/lib/utils/dashboards/work-diary';
 import { useWorkspaceLocale } from '@/core/hooks/common/use-workspace-locale';
 import { dateFormatOf } from '@/core/lib/utils/workspace-formats';
+import { DiaryShotDownload } from './diary-shot-download';
 
 const SHEET_SURFACE = cn(floatingSheetSurface, 'w-[min(30rem,calc(100vw-1rem))]');
 
@@ -82,7 +83,11 @@ function pickedShotOf(shots: ReadonlyArray<DiaryShot>, pickedId: string | null) 
 	return shots[0] ?? null;
 }
 
-function ShotViewer({ slot, timeFormat }: Readonly<{ slot: DiarySlot; timeFormat: Intl.DateTimeFormat }>) {
+function ShotViewer({
+	slot,
+	memberName,
+	timeFormat
+}: Readonly<{ slot: DiarySlot; memberName: string | null; timeFormat: Intl.DateTimeFormat }>) {
 	const t = useTranslations();
 	const [pickedId, setPickedId] = useState<string | null>(null);
 	const shot = pickedShotOf(slot.shots, pickedId);
@@ -99,15 +104,23 @@ function ShotViewer({ slot, timeFormat }: Readonly<{ slot: DiarySlot; timeFormat
 	const alt = t('dashboard.timesheets.diary.SHOT_ALT', { time: timeFormat.format(takenAt) });
 	return (
 		<div className="flex flex-col gap-2">
-			<a
-				href={shot.fullUrl}
-				target="_blank"
-				rel="noopener noreferrer"
-				className="relative block aspect-video overflow-hidden rounded-lg bg-foreground/5 hairline-ring ring-foreground/10 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
-			>
-				<Image src={shot.fullUrl} alt={alt} width={960} height={600} className="size-full object-cover" />
-				<span className="sr-only">{t('dashboard.timesheets.diary.OPEN_FULL')}</span>
-			</a>
+			<div className="relative">
+				<a
+					href={shot.fullUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					className="relative block aspect-video overflow-hidden rounded-lg bg-foreground/5 hairline-ring ring-foreground/10 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
+				>
+					<Image src={shot.fullUrl} alt={alt} width={960} height={600} className="size-full object-cover" />
+					<span className="sr-only">{t('dashboard.timesheets.diary.OPEN_FULL')}</span>
+				</a>
+				<DiaryShotDownload
+					url={shot.fullUrl}
+					memberName={memberName}
+					takenAt={takenAt}
+					className="absolute end-2 top-2"
+				/>
+			</div>
 			{hasSeveral && (
 				<ul className="flex flex-wrap gap-1.5">
 					{slot.shots.map((item, index) => {
@@ -145,11 +158,13 @@ function ShotViewer({ slot, timeFormat }: Readonly<{ slot: DiarySlot; timeFormat
 
 function SlotBody({
 	slot,
+	memberName,
 	activities,
 	isAppsLoading,
 	timeFormat
 }: Readonly<{
 	slot: DiarySlot;
+	memberName: string | null;
 	activities: ReadonlyArray<AppActivity>;
 	isAppsLoading: boolean;
 	timeFormat: Intl.DateTimeFormat;
@@ -166,7 +181,7 @@ function SlotBody({
 	return (
 		<div className="min-h-0 flex-1 overflow-y-auto pb-4">
 			<div className="px-5 pb-2">
-				<ShotViewer key={slot.id} slot={slot} timeFormat={timeFormat} />
+				<ShotViewer key={slot.id} slot={slot} memberName={memberName} timeFormat={timeFormat} />
 			</div>
 			<section className={cn(SECTION, 'gap-0')}>
 				<div className={FACT_ROW}>
@@ -207,6 +222,7 @@ function SlotBody({
 export function DiarySlotSheet({
 	slot,
 	day,
+	memberName = null,
 	activities,
 	isAppsLoading,
 	isOpen,
@@ -215,6 +231,7 @@ export function DiarySlotSheet({
 	/** Kept after closing so the sheet slides out with its content. */
 	slot: DiarySlot | null;
 	day: Date;
+	memberName?: string | null;
 	activities: ReadonlyArray<AppActivity>;
 	isAppsLoading: boolean;
 	isOpen: boolean;
@@ -248,6 +265,7 @@ export function DiarySlotSheet({
 						</header>
 						<SlotBody
 							slot={slot}
+							memberName={memberName}
 							activities={activities}
 							isAppsLoading={isAppsLoading}
 							timeFormat={timeFormat}

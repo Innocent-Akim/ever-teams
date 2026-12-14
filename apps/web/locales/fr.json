@@ -711,7 +711,10 @@
 				"APPS": "Apps et sites",
 				"NO_APPS": "Aucune app ni aucun site enregistré pendant ces dix minutes.",
 				"OPEN_FULL": "Ouvrir la capture en taille réelle",
-				"SHOT_OF": "Capture {index} sur {count}"
+				"SHOT_OF": "Capture {index} sur {count}",
+				"DOWNLOAD_SHOT": "Télécharger la capture",
+				"DOWNLOAD_OPENED": "Impossible de télécharger la capture, elle s'est ouverte dans un nouvel onglet",
+				"DOWNLOAD_FAILED": "Impossible de télécharger la capture. Autorisez les fenêtres pop-up pour ce site afin de l'ouvrir dans un nouvel onglet."
 			},
 			"BULK_EDIT": {
 				"TITLE": "{count, plural, one {Modifier # entrée} other {Modifier # entrées}}",

@@ -711,7 +711,10 @@
 				"APPS": "Apps und Websites",
 				"NO_APPS": "In diesen zehn Minuten wurde keine App und keine Website erfasst.",
 				"OPEN_FULL": "Screenshot in voller Größe öffnen",
-				"SHOT_OF": "Screenshot {index} von {count}"
+				"SHOT_OF": "Screenshot {index} von {count}",
+				"DOWNLOAD_SHOT": "Screenshot herunterladen",
+				"DOWNLOAD_OPENED": "Der Screenshot konnte nicht heruntergeladen werden, er wurde in einem neuen Tab geöffnet",
+				"DOWNLOAD_FAILED": "Der Screenshot konnte nicht heruntergeladen werden. Erlauben Sie Pop-ups für diese Seite, damit er in einem neuen Tab geöffnet wird."
 			},
 			"BULK_EDIT": {
 				"TITLE": "{count, plural, one {# Eintrag bearbeiten} other {# Einträge bearbeiten}}",
