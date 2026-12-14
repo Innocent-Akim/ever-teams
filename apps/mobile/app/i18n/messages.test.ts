@@ -21,6 +21,20 @@ function placeholdersOf(message: string): string[] {
 	return [...new Set(names)].sort();
 }
 
+// The links of a message: <terms>Terms of service</terms> gives terms
+function tagsOf(message: string): string[] {
+	const names = [...message.matchAll(/<(\w+)>/g)].map((match) => match[1]);
+	return [...new Set(names)].sort();
+}
+
+function tagValuesOf(message: string, onDrawn: (name: string) => void = () => undefined) {
+	const drawTag = (name: string) => (words: string) => {
+		onDrawn(name);
+		return words;
+	};
+	return Object.fromEntries(tagsOf(message).map((name) => [name, drawTag(name)]));
+}
+
 const english = new Map(leaves(messagesByLocale.en as Tree));
 const otherLocales = SUPPORTED_LOCALES.filter((locale) => locale !== 'en');
 
@@ -66,9 +80,26 @@ describe('the messages', () => {
 
 		for (const [key, message] of leaves(messagesByLocale[locale] as Tree)) {
 			const values = Object.fromEntries(placeholdersOf(message).map((name) => [name, 'x']));
-			t(key as Parameters<typeof t>[0], values);
+			t.markup(key as Parameters<typeof t>[0], { ...values, ...tagValuesOf(message) });
 		}
 
 		expect(errors).toEqual([]);
+	});
+
+	// An apostrophe right before a tag makes ICU print the tag as text: the link is there in the file, never on screen
+	it.each(SUPPORTED_LOCALES)('of %s draw every link of the English ones', (locale) => {
+		const t = createTranslator({ locale, messages: messagesByLocale[locale] });
+		const withLinks = [...english].filter(([, message]) => tagsOf(message).length > 0);
+
+		const incomplete = withLinks.filter(([key, message]) => {
+			const drawn = new Set<string>();
+			t.markup(
+				key as Parameters<typeof t>[0],
+				tagValuesOf(message, (name) => drawn.add(name))
+			);
+			return drawn.size < tagsOf(message).length;
+		});
+
+		expect(incomplete.map(([key]) => key)).toEqual([]);
 	});
 });

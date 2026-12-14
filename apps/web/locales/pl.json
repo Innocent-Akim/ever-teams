@@ -6700,6 +6700,8 @@
 			"STEP": "Krok {step} z {total}",
 			"TEAM": "Z moim zespołem",
 			"TEAM_TEXT": "Nazwij teraz swój zespół. Będziesz nim zarządzać.",
+			"TERMS_NOTICE": "Tworząc konto, akceptujesz <terms>Regulamin</terms> i przyjmujesz do wiadomości <privacy>Politykę prywatności</privacy>.",
+			"TERMS_ONLY_NOTICE": "Tworząc konto, akceptujesz <terms>Regulamin</terms>.",
 			"TITLE": "Utwórz konto",
 			"USE_ANOTHER_EMAIL": "Użyj innego e-maila"
 		},

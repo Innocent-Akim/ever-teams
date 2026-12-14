@@ -8,7 +8,6 @@ import type { TAuthenticationPassword } from '@/core/hooks/auth/use-authenticati
 import { APP_NAME, IS_DEMO_MODE } from '@/core/constants/config/constants';
 import { Button } from '@/core/components/common/button';
 import { Lock, Mail } from '@/core/components/icons';
-import SocialLogins from '@/core/components/auth/social-logins-buttons';
 import { DemoAccountsSection } from '@/core/components/auth/demo-accounts-section';
 import { DemoCredentialsDropdown } from '@/core/components/auth/demo-credentials-dropdown';
 import { AuthHeading, AuthMark } from '@/core/components/auth/kit/auth-heading';
@@ -19,6 +18,7 @@ import { AUTH_TEXT_LINK } from '@/core/components/auth/kit/auth-recipes';
 import { AuthReveal, AuthSwap } from '@/core/components/auth/kit/auth-reveal';
 import { logErrorInDev } from '@/core/lib/helpers/error-message';
 import { cn } from '@/core/lib/helpers';
+import { SocialLoginsWithTerms } from '../social-logins-with-terms';
 import { SessionEndedNotice } from './session-ended-notice';
 
 const FORM_ID = 'sign-in-credentials';
@@ -224,7 +224,7 @@ export function CredentialsStep({
 					/>
 				</Button>
 			</form>
-			{!IS_DEMO_MODE && <SocialLogins />}
+			{!IS_DEMO_MODE && <SocialLoginsWithTerms />}
 		</div>
 	);
 

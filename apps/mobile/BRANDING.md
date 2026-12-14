@@ -20,6 +20,14 @@ customization:
 - `APP_WEBSITE_URL` - Your app's website URL (default: "<https://ever.team/>")
 - `APP_EMAIL_CONFIRMATION_URL` - Email confirmation URL
   (default: "<https://app.gauzy.co/#/auth/confirm-email>")
+- `TERMS_LINK` - Terms of service, named under the button that creates an
+  account (default: "<https://ever.team/tos>")
+- `PRIVACY_POLICY_LINK` - Privacy policy, named in the same sentence
+  (default: "<https://ever.team/privacy>")
+
+The last two have the names and the rule they have in the web app. The value
+`none` turns a link off: without Terms the sentence is not shown, without a
+privacy policy it speaks of the Terms alone.
 
 ### Expo Configuration Variables
 
@@ -51,7 +59,11 @@ branding: {
     'https://app.ever.team/assets/ever-teams.png',
   appLink: process.env.APP_WEBSITE_URL || 'https://ever.team/',
   appEmailConfirmationUrl: process.env.APP_EMAIL_CONFIRMATION_URL ||
-    'https://app.gauzy.co/#/auth/confirm-email'
+    'https://app.gauzy.co/#/auth/confirm-email',
+  termsLink: optionalLink(process.env.TERMS_LINK || 'https://ever.team/tos'),
+  privacyPolicyLink: optionalLink(
+    process.env.PRIVACY_POLICY_LINK || 'https://ever.team/privacy'
+  )
 }
 ```
 
@@ -90,6 +102,8 @@ COMPANY_NAME="Ever Co. LTD"
 APP_LOGO_URL="https://app.ever.team/assets/ever-teams.png"
 APP_WEBSITE_URL="https://ever.team/"
 APP_EMAIL_CONFIRMATION_URL="https://app.ever.team/#/auth/confirm-email"
+TERMS_LINK="https://ever.team/tos"
+PRIVACY_POLICY_LINK="https://ever.team/privacy"
 
 # Expo Configuration
 EXPO_PROJECT_NAME="Ever Teams Mobile"

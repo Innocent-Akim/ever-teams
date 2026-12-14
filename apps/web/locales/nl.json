@@ -6700,6 +6700,8 @@
 			"STEP": "Stap {step} van {total}",
 			"TEAM": "Met mijn team",
 			"TEAM_TEXT": "Geef je team nu een naam. Jij wordt de manager.",
+			"TERMS_NOTICE": "Door een account aan te maken ga je akkoord met de <terms>Servicevoorwaarden</terms> en neem je kennis van het <privacy>Privacybeleid</privacy>.",
+			"TERMS_ONLY_NOTICE": "Door een account aan te maken ga je akkoord met de <terms>Servicevoorwaarden</terms>.",
 			"TITLE": "Maak je account aan",
 			"USE_ANOTHER_EMAIL": "Ander e-mailadres gebruiken"
 		},

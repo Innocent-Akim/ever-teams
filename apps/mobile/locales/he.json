@@ -188,6 +188,8 @@
 		"tapContinue": "המשך",
 		"tapJoin": "הצטרף",
 		"createTeam": "יצירת צוות",
+		"termsNotice": "ביצירת חשבון אתה מסכים ל<terms>תנאי השימוש</terms> ולוקח לידיעתך את <privacy>מדיניות הפרטיות</privacy>.",
+		"termsOnlyNotice": "ביצירת חשבון אתה מסכים ל<terms>תנאי השימוש</terms>.",
 		"invalidConfirmCode": "קוד האישור לא תקין",
 		"securityCodeSent": "קוד האבטחה נשלח לכתובת הדוא\"ל החדשה",
 		"codeSentTo": "שלחנו קוד אל:",

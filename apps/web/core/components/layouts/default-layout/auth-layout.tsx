@@ -20,12 +20,14 @@ import {
 	MAIN_PICTURE_DARK_SET_BY_OPERATOR,
 	MAIN_PICTURE_SET_BY_OPERATOR,
 	IS_DEMO_MODE,
-	TERMS_LINK,
-	PRIVACY_POLICY_LINK,
 	BRANDING_LINKS_SET_BY_OPERATOR
 } from '@/core/constants/config/constants';
 import { cn } from '@/core/lib/helpers';
 import { ACCOUNT_DELETION_PATH } from '@/core/lib/auth/account-deletion';
+import { legalLinksOf, linkAllowed } from '@/core/lib/auth/auth-page-links';
+
+/** The height of the stage beside a scene: the usual one, or one with room for the fullest state of its form. */
+export type TAuthStage = 'usual' | 'tall' | 'tallest';
 
 type Props = {
 	title?: string;
@@ -40,6 +42,8 @@ type Props = {
 	wide?: boolean;
 	/** Forms that grow in place (a field opening) start at the top, so what is above the new field never moves. */
 	contentAlign?: 'center' | 'top';
+	/** For a form whose fullest state would outgrow the usual stage and move the frame. */
+	stage?: TAuthStage;
 	/** Footer link to the public account deletion request (/delete-account), for people who cannot sign in. */
 	showDeleteAccountLink?: boolean;
 	/**
@@ -106,12 +110,18 @@ function stageGridOf(hasAside: boolean) {
 	return undefined;
 }
 
+const STAGE_HEIGHT: Record<TAuthStage, string> = {
+	usual: 'lg:min-h-[36rem]',
+	tall: 'lg:min-h-[40rem]',
+	tallest: 'lg:min-h-[46.5rem]'
+};
+
 /** With a scene the stage keeps one height, so a step change never moves the frame; alone it fits its content. */
-function columnHeightOf(hasAside: boolean) {
-	if (hasAside) {
-		return 'lg:min-h-[36rem]';
+function columnHeightOf(hasAside: boolean, stage: TAuthStage) {
+	if (!hasAside) {
+		return undefined;
 	}
-	return undefined;
+	return STAGE_HEIGHT[stage];
 }
 
 function columnAlignOf(contentAlign: 'center' | 'top') {
@@ -128,17 +138,6 @@ function columnWidthOf(wide: boolean) {
 	return 'max-w-[22rem]';
 }
 
-/** A footer link, or the bare text when the deployment turned it off or the page may only link to the operator's. */
-function linkAllowed(link: string, setByOperator: boolean, operatorLinksOnly: boolean) {
-	if (!operatorLinksOnly) {
-		return link;
-	}
-	if (setByOperator) {
-		return link;
-	}
-	return '';
-}
-
 export function AuthLayout({
 	children,
 	title,
@@ -150,6 +149,7 @@ export function AuthLayout({
 	aside,
 	wide = false,
 	contentAlign = 'center',
+	stage = 'usual',
 	showDeleteAccountLink = false,
 	hideLanguageSwitcher = false,
 	operatorLinksOnly = false
@@ -160,12 +160,7 @@ export function AuthLayout({
 	useAuthPageTravel({ frameRef, formRef });
 	const appLink = linkAllowed(APP_LINK, BRANDING_LINKS_SET_BY_OPERATOR.app, operatorLinksOnly);
 	const companyLink = linkAllowed(COMPANY_LINK, BRANDING_LINKS_SET_BY_OPERATOR.company, operatorLinksOnly);
-	const termsLink = linkAllowed(TERMS_LINK, BRANDING_LINKS_SET_BY_OPERATOR.terms, operatorLinksOnly);
-	const privacyPolicyLink = linkAllowed(
-		PRIVACY_POLICY_LINK,
-		BRANDING_LINKS_SET_BY_OPERATOR.privacy,
-		operatorLinksOnly
-	);
+	const { termsLink, privacyPolicyLink } = legalLinksOf(operatorLinksOnly);
 
 	const hasOperatorPicture = MAIN_PICTURE_SET_BY_OPERATOR || MAIN_PICTURE_DARK_SET_BY_OPERATOR;
 	const showsOperatorPicture = hasOperatorPicture && !IS_DEMO_MODE;
@@ -181,7 +176,7 @@ export function AuthLayout({
 	const trayWidth = trayWidthOf(hasAside, wide);
 	const stageGrid = stageGridOf(hasAside);
 	const columnWidth = columnWidthOf(wide);
-	const columnHeight = columnHeightOf(hasAside);
+	const columnHeight = columnHeightOf(hasAside, stage);
 	const columnAlign = columnAlignOf(contentAlign);
 	const pictureAlt = t('TITLE', { appName: APP_NAME });
 	const year = new Date().getFullYear();

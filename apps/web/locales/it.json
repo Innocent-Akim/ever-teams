@@ -6700,6 +6700,8 @@
 			"STEP": "Passaggio {step} di {total}",
 			"TEAM": "Con il mio team",
 			"TEAM_TEXT": "Dai subito un nome al tuo team. Ne sarai il manager.",
+			"TERMS_NOTICE": "Creando un account accetti i <terms>Termini di servizio</terms> e prendi atto dell''<privacy>Informativa sulla privacy</privacy>.",
+			"TERMS_ONLY_NOTICE": "Creando un account accetti i <terms>Termini di servizio</terms>.",
 			"TITLE": "Crea il tuo account",
 			"USE_ANOTHER_EMAIL": "Usa un'altra email"
 		},

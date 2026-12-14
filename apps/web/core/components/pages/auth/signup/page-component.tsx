@@ -4,11 +4,10 @@ import { CAPTCHA_TYPE, DEFAULT_APP_PATH, RECAPTCHA_SITE_KEY } from '@/core/const
 import { IStepProps, TStartMode, useAuthenticationTeam } from '@/core/hooks/auth/use-authentication-team';
 import { Button } from '@/core/components/common/button';
 import { SiteReCAPTCHA } from '@/core/components/duplicated-components/recaptcha';
-import { AuthLayout } from '@/core/components/layouts/default-layout/auth-layout';
+import { AuthLayout, type TAuthStage } from '@/core/components/layouts/default-layout/auth-layout';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import SocialLogins from '@/core/components/auth/social-logins-buttons';
 import HCaptcha from '@hcaptcha/react-hcaptcha';
 import Turnstile from 'react-turnstile';
 import { cn } from '@/core/lib/helpers';
@@ -23,7 +22,10 @@ import { playStepArrival } from '@/core/components/auth/kit/auth-step';
 import { AUTH_HINT, AUTH_QUIET_LINK, AUTH_TEXT_LINK } from '@/core/components/auth/kit/auth-recipes';
 import { AccountScene, InboxScene, TeamScene } from '@/core/components/auth/scenes/auth-scenes';
 import { defaultTeamNameOf } from '@/core/lib/utils/default-team-name';
+import { legalLinksOf } from '@/core/lib/auth/auth-page-links';
 import type { IEverIdSignupPrefill } from '@/core/types/interfaces/auth/ever-id';
+import { SocialLoginsWithTerms, useTermsUnderProviders, type TTermsUnderProviders } from '../social-logins-with-terms';
+import { SignupTermsNotice, TERMS_NOTICE_ID, termsNoticeIdOf } from './signup-terms-notice';
 
 /** The Ever ID part of the sign-up form (null for the usual sign-up). */
 type TEverIdSignup = {
@@ -54,6 +56,17 @@ function stepNumberOf(isFirstStep: boolean) {
 		return 1;
 	}
 	return 2;
+}
+
+/** Room for the sentence about the Terms, under the buttons of the first step or at the last one: the frame stays. */
+function stageOf(hasTerms: boolean, termsUnderProviders: TTermsUnderProviders): TAuthStage {
+	if (!hasTerms) {
+		return 'usual';
+	}
+	if (termsUnderProviders === 'under-several-rows') {
+		return 'tallest';
+	}
+	return 'tall';
 }
 
 function teamNameOf(startMode: TStartMode, teamName: string, name: string) {
@@ -88,6 +101,13 @@ function AuthSignup() {
 	const errorList = errors as unknown as Record<string, string>;
 	const sendsBackToFirstStep = !isFirstStep && hasFirstStepError(errorList);
 	const isSent = Boolean(verifyEmailSentTo);
+	const hasTerms = Boolean(legalLinksOf().termsLink);
+	// An Ever ID that brings documents asks about them in its own confirmation
+	const isOrdinarySignup = !everId;
+	const bringsNoDocument = everId?.prefill?.terms.length === 0;
+	const needsTermsNotice = isOrdinarySignup || bringsNoDocument;
+	const showsTermsNotice = hasTerms && needsTermsNotice;
+	const termsUnderProviders = useTermsUnderProviders();
 
 	// The API answers about the name or the address after the second step: show it where the field is
 	useEffect(() => {
@@ -161,6 +181,7 @@ function AuthSignup() {
 			headerLinkHref={DEFAULT_APP_PATH}
 			aside={scene}
 			contentAlign="top"
+			stage={stageOf(hasTerms, termsUnderProviders)}
 		>
 			{showsSentState && (
 				<AuthState
@@ -223,12 +244,13 @@ function AuthSignup() {
 									loading={loading}
 									startMode={startMode}
 									onStartModeChange={handleStartModeChange}
+									showsTermsNotice={showsTermsNotice}
 								/>
 							</div>
 						)}
 					</div>
 				</form>
-				{isFirstStep && <SocialLogins />}
+				{isFirstStep && <SocialLoginsWithTerms namesTerms={needsTermsNotice} />}
 			</div>
 		</AuthLayout>
 	);
@@ -469,13 +491,15 @@ export function ChooseModeForm({
 	onPreviousStep,
 	loading,
 	startMode,
-	onStartModeChange
+	onStartModeChange,
+	showsTermsNotice = false
 }: IStepProps & {
 	errors: Record<string, string>;
 	onPreviousStep?: () => void;
 	loading?: boolean;
 	startMode: TStartMode;
 	onStartModeChange: (mode: TStartMode) => void;
+	showsTermsNotice?: boolean;
 }) {
 	const t = useTranslations();
 	const isTeamMode = startMode === 'team';
@@ -573,10 +597,17 @@ export function ChooseModeForm({
 					<ArrowLeft aria-hidden="true" />
 					{t('common.BACK')}
 				</button>
-				<Button type="submit" disabled={loading} className="min-w-36 max-sm:h-11">
+				<Button
+					type="submit"
+					disabled={loading}
+					aria-describedby={termsNoticeIdOf(showsTermsNotice)}
+					className="min-w-36 max-sm:h-11"
+				>
 					{t('auth.signUp.GET_STARTED')}
 				</Button>
 			</div>
+
+			{showsTermsNotice && <SignupTermsNotice id={TERMS_NOTICE_ID} className="mt-4" />}
 		</div>
 	);
 }
