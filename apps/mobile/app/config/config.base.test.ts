@@ -1,29 +1,8 @@
-const SETTINGS = ['TERMS_LINK', 'PRIVACY_POLICY_LINK'] as const;
-
-type Settings = Partial<Record<(typeof SETTINGS)[number], string>>;
-
-function brandingWith(settings: Settings) {
-	for (const name of SETTINGS) {
-		Reflect.deleteProperty(process.env, name);
-	}
-	Object.assign(process.env, settings);
-
-	let config: typeof import('./config.base') | undefined;
-	jest.isolateModules(() => {
-		config = jest.requireActual('./config.base');
-	});
-	return config?.default.branding;
-}
+import BaseConfig, { legalLinksFrom } from './config.base';
 
 describe('the Terms and privacy links of the branding', () => {
-	const initialEnv = { ...process.env };
-
-	afterEach(() => {
-		process.env = { ...initialEnv };
-	});
-
 	it("are Ever's until the deployment sets its own", () => {
-		expect(brandingWith({ TERMS_LINK: '' })).toMatchObject({
+		expect(legalLinksFrom({ termsLink: '', privacyPolicyLink: undefined })).toEqual({
 			termsLink: 'https://ever.team/tos',
 			privacyPolicyLink: 'https://ever.team/privacy'
 		});
@@ -31,20 +10,26 @@ describe('the Terms and privacy links of the branding', () => {
 
 	it('are the ones the deployment sets', () => {
 		const settings = {
-			TERMS_LINK: 'https://example.com/terms',
-			PRIVACY_POLICY_LINK: 'https://example.com/privacy'
-		};
-
-		expect(brandingWith(settings)).toMatchObject({
 			termsLink: 'https://example.com/terms',
 			privacyPolicyLink: 'https://example.com/privacy'
-		});
+		};
+
+		expect(legalLinksFrom(settings)).toEqual(settings);
 	});
 
 	it('are turned off by the value none', () => {
-		expect(brandingWith({ TERMS_LINK: 'none', PRIVACY_POLICY_LINK: ' None ' })).toMatchObject({
+		expect(legalLinksFrom({ termsLink: 'none', privacyPolicyLink: ' None ' })).toEqual({
 			termsLink: '',
 			privacyPolicyLink: ''
 		});
+	});
+
+	it('are read from TERMS_LINK and PRIVACY_POLICY_LINK', () => {
+		const links = legalLinksFrom({
+			termsLink: process.env.TERMS_LINK,
+			privacyPolicyLink: process.env.PRIVACY_POLICY_LINK
+		});
+
+		expect(BaseConfig.branding).toMatchObject(links);
 	});
 });

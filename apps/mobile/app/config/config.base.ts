@@ -27,6 +27,19 @@ function optionalLink(link: string): string {
 	return link;
 }
 
+interface LegalLinkSettings {
+	termsLink?: string;
+	privacyPolicyLink?: string;
+}
+
+/** The settings come as arguments because a build writes the values of process.env into the code. */
+export function legalLinksFrom({ termsLink, privacyPolicyLink }: LegalLinkSettings) {
+	return {
+		termsLink: optionalLink(termsLink || 'https://ever.team/tos'),
+		privacyPolicyLink: optionalLink(privacyPolicyLink || 'https://ever.team/privacy')
+	};
+}
+
 const BaseConfig: ConfigBaseProps = {
 	// This feature is particularly useful in development mode, but
 	// can be used in production as well if you prefer.
@@ -53,8 +66,10 @@ const BaseConfig: ConfigBaseProps = {
 		appLogo: process.env.APP_LOGO_URL || 'https://app.ever.team/assets/ever-teams.png',
 		appLink: process.env.APP_WEBSITE_URL || 'https://ever.team/',
 		appEmailConfirmationUrl: process.env.APP_EMAIL_CONFIRMATION_URL || 'https://app.gauzy.co/#/auth/confirm-email',
-		termsLink: optionalLink(process.env.TERMS_LINK || 'https://ever.team/tos'),
-		privacyPolicyLink: optionalLink(process.env.PRIVACY_POLICY_LINK || 'https://ever.team/privacy')
+		...legalLinksFrom({
+			termsLink: process.env.TERMS_LINK,
+			privacyPolicyLink: process.env.PRIVACY_POLICY_LINK
+		})
 	}
 };
 
